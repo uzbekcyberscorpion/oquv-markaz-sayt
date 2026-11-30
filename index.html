@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Namuna Oʻquv Markazi — Toshkent</title>
+<style>
+:root{
+  --bg:#ffffff; --surface:#f3f5fb; --text:#14213d; --muted:#5b6478;
+  --accent:#2f5bea; --accent-text:#ffffff; --border:#e1e5ef;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1420; --surface:#171e2e; --text:#eef1f8; --muted:#a3adc2;
+    --accent:#6d8dff; --accent-text:#0b1020; --border:#27314a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1420; --surface:#171e2e; --text:#eef1f8; --muted:#a3adc2;
+  --accent:#6d8dff; --accent-text:#0b1020; --border:#27314a; color-scheme:dark;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-weight:700;font-size:1.1rem;text-decoration:none}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:22px;align-items:center}
+nav a.link{text-decoration:none;color:var(--muted);font-size:.95rem}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;background:var(--accent);color:var(--accent-text);font-weight:600;text-decoration:none;border:0;font-size:1rem;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.sm{padding:8px 16px;font-size:.9rem}
+.hero{padding:56px 0 40px}
+.hero h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.15;margin:0 0 14px;max-width:16em}
+.hero p{color:var(--muted);font-size:1.1rem;max-width:34em;margin:0 0 24px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px}
+.stat{background:var(--surface);border-radius:14px;padding:16px;text-align:center}
+.stat b{display:block;font-size:1.6rem;color:var(--accent)}
+.stat span{color:var(--muted);font-size:.85rem}
+section{padding:44px 0}
+h2{font-size:1.6rem;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:1.1rem}
+.card p{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.meta{font-size:.85rem;display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--border);padding-top:10px}
+.meta b{color:var(--accent)}
+.why .card{background:transparent}
+.why .ic{font-size:1.6rem}
+.apply{display:grid;grid-template-columns:1fr;gap:28px}
+@media(min-width:760px){.apply{grid-template-columns:1.1fr .9fr}}
+form{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;display:grid;gap:14px}
+label{font-size:.9rem;font-weight:600;display:grid;gap:6px}
+input,select{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);width:100%}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+#msg{margin:0;min-height:1.4em;font-size:.95rem;color:var(--accent)}
+.contact p{margin:0 0 10px}
+.contact span{color:var(--muted)}
+footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:620px){nav a.link{display:none}.hero{padding-top:36px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">Namuna<span>Academy</span></a>
+    <nav>
+      <a class="link" href="#kurslar">Kurslar</a>
+      <a class="link" href="#afzalliklar">Afzalliklar</a>
+      <a class="link" href="#aloqa">Aloqa</a>
+      <a class="btn sm" href="#ariza">Ariza qoldirish</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <h1>Bilim — kelajak sari birinchi qadam</h1>
+    <p>Ingliz tili, IELTS, matematika va dasturlash kurslari. Kichik guruhlar, tajribali ustozlar va qulay jadval.</p>
+    <div class="actions">
+      <a class="btn" href="#ariza">Bepul sinov darsi</a>
+      <a class="btn ghost" href="#kurslar">Kurslarni koʻrish</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>500+</b><span>oʻquvchi</span></div>
+      <div class="stat"><b>12</b><span>ustoz</span></div>
+      <div class="stat"><b>5 yil</b><span>tajriba</span></div>
+    </div>
+  </div>
+
+  <section id="kurslar"><div class="wrap">
+    <h2>Kurslar</h2>
+    <p class="sub">Darajangizga mos guruhni tanlang.</p>
+    <div class="grid">
+      <div class="card"><h3>Ingliz tili</h3><p>Noldan B2 darajagacha: gapirish, tinglash, grammatika.</p><div class="meta"><span>6 oy</span><b>350 000 soʻm / oy</b></div></div>
+      <div class="card"><h3>IELTS tayyorgarlik</h3><p>Barcha boʻlimlar boʻyicha mashqlar va sinov imtihonlari.</p><div class="meta"><span>3 oy</span><b>500 000 soʻm / oy</b></div></div>
+      <div class="card"><h3>Matematika</h3><p>Maktab dasturi va abituriyentlar uchun tayyorgarlik.</p><div class="meta"><span>9 oy</span><b>300 000 soʻm / oy</b></div></div>
+      <div class="card"><h3>Dasturlash asoslari</h3><p>Python bilan birinchi loyihangizgacha.</p><div class="meta"><span>4 oy</span><b>450 000 soʻm / oy</b></div></div>
+    </div>
+  </div></section>
+
+  <section id="afzalliklar" class="why"><div class="wrap">
+    <h2>Nega biz?</h2>
+    <p class="sub">Oʻqish samarali boʻlishi uchun muhim narsalar.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">👥</div><h3>Kichik guruhlar</h3><p>Guruhda 8–10 kishi, har bir oʻquvchiga eʼtibor yetadi.</p></div>
+      <div class="card"><div class="ic">📈</div><h3>Oylik test</h3><p>Natijangizni har oy koʻrasiz va ota-onaga hisobot beramiz.</p></div>
+      <div class="card"><div class="ic">🕒</div><h3>Qulay jadval</h3><p>Ertalab, kechqurun va dam olish kunlari guruhlari bor.</p></div>
+    </div>
+  </div></section>
+
+  <section id="ariza"><div class="wrap apply">
+    <div>
+      <h2>Bepul sinov darsiga yoziling</h2>
+      <p class="sub">Maʼlumotlaringizni qoldiring, biz siz bilan bogʻlanamiz.</p>
+      <form id="f" novalidate>
+        <label>Ismingiz<input id="name" type="text" placeholder="Masalan, Dilnoza" autocomplete="name" required></label>
+        <label>Telefon raqamingiz<input id="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" required></label>
+        <label>Kurs
+          <select id="course">
+            <option>Ingliz tili</option>
+            <option>IELTS tayyorgarlik</option>
+            <option>Matematika</option>
+            <option>Dasturlash asoslari</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">Yuborish</button>
+        <p id="msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="contact" id="aloqa">
+      <h2>Aloqa</h2>
+      <p class="sub">Savollar boʻlsa, bemalol yozing.</p>
+      <p>📍 <span>Toshkent shahri, manzilni shu yerga yozing</span></p>
+      <p>📞 <span>+998 XX XXX XX XX</span></p>
+      <p>✈️ <span>Telegram: @namuna_academy</span></p>
+      <p>🕘 <span>Dushanba–Shanba, 09:00–20:00</span></p>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Namuna Oʻquv Markazi · Bu namuna sayt, maʼlumotlar shartli</div></footer>
+
+<script>
+document.getElementById("y").textContent = new Date().getFullYear();
+var form = document.getElementById("f");
+var msg = document.getElementById("msg");
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var name = document.getElementById("name").value.trim();
+  var phone = document.getElementById("phone").value.trim();
+  var course = document.getElementById("course").value;
+  if (name.length < 2 || phone.replace(/\D/g, "").length < 9) {
+    msg.textContent = "Iltimos, ism va telefon raqamni toʻgʻri kiriting.";
+    return;
+  }
+  msg.textContent = "Yuborilmoqda...";
+  try {
+    var r = await fetch("/api/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name, phone: phone, course: course })
+    });
+    if (!r.ok) throw new Error("server");
+    msg.textContent = "Rahmat, " + name + "! Tez orada siz bilan bogʻlanamiz.";
+    form.reset();
+  } catch (err) {
+    msg.textContent = "Xatolik yuz berdi. Iltimos, telefon orqali bogʻlaning.";
+  }
+});
+</script>
+</body>
+</html>
