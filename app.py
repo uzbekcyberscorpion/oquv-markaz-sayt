@@ -2,7 +2,7 @@ import os
 
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, abort, jsonify, request, send_from_directory
 
 load_dotenv()
 BOT_TOKEN = os.environ["BOT_TOKEN"]
@@ -10,10 +10,19 @@ CHAT_ID = os.environ["CHAT_ID"]
 
 app = Flask(__name__)
 
+# Faqat shu fayllar ochiladi (app.py va .env hech qachon ko'rinmaydi)
+PAGES = {"": "index.html", "kurslar": "kurslar.html", "ustozlar": "ustozlar.html", "aloqa": "aloqa.html"}
+ASSETS = {"style.css", "app.js"}
+
 
 @app.get("/")
-def index():
-    return send_from_directory(".", "index.html")
+@app.get("/<name>")
+def page(name=""):
+    if name in PAGES:
+        return send_from_directory(".", PAGES[name])
+    if name in ASSETS:
+        return send_from_directory(".", name)
+    abort(404)
 
 
 @app.post("/api/lead")
