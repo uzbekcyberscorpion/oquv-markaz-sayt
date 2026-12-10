@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}Panel{% endblock %} — {{ site.center_name }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body class="panel">
+{% set ep = request.endpoint or "" %}
+<aside class="side">
+<a class="brand" href="/">{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
+<nav class="menu">
+{% if user.role == "admin" %}
+<a href="/admin" class="{{ 'on' if ep == 'admin.dashboard' }}">📊 Bosh panel</a>
+<a href="/admin/arizalar" class="{{ 'on' if 'lead' in ep }}">📥 Arizalar</a>
+<a href="/admin/oquvchilar" class="{{ 'on' if 'student' in ep }}">🎓 Oʻquvchilar</a>
+<a href="/admin/guruhlar" class="{{ 'on' if ep.startswith('admin.group') or ep in ('admin.attendance', 'admin.grades') }}">👥 Guruhlar</a>
+<a href="/admin/tolovlar" class="{{ 'on' if ep.startswith('admin.payment') }}">💰 Toʻlovlar</a>
+<a href="/admin/qarzdorlar" class="{{ 'on' if ep == 'admin.debtors' }}">⚠️ Qarzdorlar</a>
+<b>Sayt</b>
+{% for key, label in [("kurslar", "📚 Kurslar"), ("ustozlar", "🧑‍🏫 Ustozlar"), ("fikrlar", "⭐ Natijalar"), ("savollar", "❓ Savollar"), ("yangiliklar", "📰 Yangiliklar")] %}
+<a href="/admin/kontent/{{ key }}" class="{{ 'on' if request.view_args and request.view_args.get('kind') == key }}">{{ label }}</a>
+{% endfor %}
+<a href="/admin/sozlamalar" class="{{ 'on' if ep == 'admin.settings' }}">⚙️ Sozlamalar</a>
+<a href="/admin/foydalanuvchilar" class="{{ 'on' if ep == 'admin.users' }}">🔑 Foydalanuvchilar</a>
+{% else %}
+<a href="/admin/mening-guruhlarim" class="on">👥 Mening guruhlarim</a>
+{% endif %}
+</nav>
+<div class="me"><small>{{ user.full_name or user.username }} · {{ "Admin" if user.role == "admin" else "Ustoz" }}</small>
+<form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">Chiqish</button></form></div>
+</aside>
+<main class="content">
+{% include "_flash.html" %}
+{% block content %}{% endblock %}
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

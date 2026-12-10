@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Toʻlovlar{% endblock %}
+{% block content %}
+<div class="top"><h1>Toʻlovlar</h1><a class="btn ghost sm" href="?month={{ month }}&format=csv">⬇ CSV</a></div>
+<form class="search" method="get"><input type="month" name="month" value="{{ month }}"><button class="btn sm">Koʻrsatish</button></form>
+<div class="kpis"><div class="kpi"><span>{{ month }} jami</span><b>{{ total|money }}</b></div>
+{% for k, v in by_method.items() %}<div class="kpi"><span>{{ PAY_METHODS.get(k, k) }}</span><b>{{ v|money }}</b></div>{% endfor %}</div>
+<p class="muted">Yangi toʻlov oʻquvchi sahifasidan qabul qilinadi.</p>
+<div class="scroll"><table class="tbl"><tr><th>Sana</th><th>Oʻquvchi</th><th>Guruh</th><th>Summa</th><th>Usul</th><th>Kim qabul qildi</th><th></th></tr>
+{% for p in rows %}<tr><td>{{ p.created_at }}</td><td><a href="/admin/oquvchilar/{{ p.student_id }}">{{ p.full_name }}</a></td><td>{{ p.group_name or '—' }}</td><td><b>{{ p.amount|money }}</b></td><td>{{ PAY_METHODS.get(p.method, p.method) }}</td><td>{{ p.created_by }}</td>
+<td><form method="post" action="/admin/tolovlar/{{ p.id }}/ochirish" data-confirm="Toʻlov oʻchirilsinmi?">{% include "admin/_csrf.html" %}<button class="x">✕</button></form></td></tr>
+{% else %}<tr><td colspan="7" class="muted">Bu oyda toʻlov yoʻq.</td></tr>{% endfor %}</table></div>
+{% endblock %}

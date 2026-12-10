@@ -1,0 +1,27 @@
+{% extends "public/base.html" %}
+{% block title %}Bosh sahifa{% endblock %}
+{% block content %}
+<div class="wrap hero">
+<h1>{{ site.hero_title }}</h1>
+<p>{{ site.hero_text }}</p>
+<div class="actions"><a class="btn" href="/aloqa#ariza">Bepul sinov darsi</a><a class="btn ghost" href="/kurslar">Kurslarni koʻrish</a></div>
+<div class="stats"><div class="stat"><b>{{ site.stat_students }}</b><span>oʻquvchi</span></div><div class="stat"><b>{{ site.stat_teachers }}</b><span>ustoz</span></div><div class="stat"><b>{{ site.stat_years }}</b><span>tajriba</span></div></div>
+</div>
+<section><div class="wrap"><h2>Kurslarimiz</h2><p class="sub">Darajangizga mos guruhni tanlang.</p>
+<div class="grid">{% for c in courses %}{% with full=False %}{% include "public/_course_card.html" %}{% endwith %}{% endfor %}</div></div></section>
+<section class="why"><div class="wrap"><h2>Nega biz?</h2><p class="sub">Oʻqish samarali boʻlishi uchun muhim narsalar.</p>
+<div class="grid"><div class="card"><div class="ic">👥</div><h3>Kichik guruhlar</h3><p>Guruhda 8–10 kishi, har bir oʻquvchiga eʼtibor yetadi.</p></div>
+<div class="card"><div class="ic">📈</div><h3>Oylik test</h3><p>Natijangizni har oy koʻrasiz va ota-onaga hisobot beramiz.</p></div>
+<div class="card"><div class="ic">📱</div><h3>Shaxsiy kabinet</h3><p>Davomat, baholar va toʻlovlarni onlayn kuzatib borasiz.</p></div>
+<div class="card"><div class="ic">🕒</div><h3>Qulay jadval</h3><p>Ertalab, kechqurun va dam olish kunlari guruhlari bor.</p></div></div></div></section>
+{% if teachers %}<section><div class="wrap"><h2>Ustozlarimiz</h2><p class="sub">Tajribali va gʻamxoʻr mutaxassislar.</p>
+<div class="grid">{% for t in teachers %}{% with full=False %}{% include "public/_teacher_card.html" %}{% endwith %}{% endfor %}</div>
+<p><a class="more" href="/ustozlar">Barcha ustozlar →</a></p></div></section>{% endif %}
+{% if testimonials %}<section><div class="wrap"><h2>Oʻquvchilarimiz natijalari</h2><p class="sub">Ular allaqachon maqsadiga erishdi.</p>
+<div class="grid">{% for t in testimonials[:3] %}<div class="card quote"><b class="res">{{ t.result }}</b><p>“{{ t.text }}”</p><div class="meta"><span>{{ t.name }}</span></div></div>{% endfor %}</div></div></section>{% endif %}
+{% if news %}<section><div class="wrap"><h2>Yangiliklar</h2><p class="sub">Markazimizdagi soʻnggi voqealar.</p>
+<div class="grid">{% for n in news %}<a class="card link-card" href="/yangiliklar/{{ n.slug }}"><small>{{ n.created_at[:10] }}</small><h3>{{ n.title }}</h3><p>{{ n.body|truncate(110) }}</p></a>{% endfor %}</div></div></section>{% endif %}
+{% if faqs %}<section><div class="wrap narrow"><h2>Koʻp beriladigan savollar</h2><p class="sub">Javob topilmasa, bizga yozing.</p>
+{% for f in faqs %}<details class="faq"><summary>{{ f.question }}</summary><p>{{ f.answer }}</p></details>{% endfor %}</div></section>{% endif %}
+{% include "public/_cta.html" %}
+{% endblock %}

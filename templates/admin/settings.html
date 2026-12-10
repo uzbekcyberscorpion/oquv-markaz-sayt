@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}Sozlamalar{% endblock %}
+{% block content %}
+<div class="top"><h1>Sayt sozlamalari</h1><a class="btn ghost sm" href="/" target="_blank">Saytni ochish ↗</a></div>
+<form class="card-form" method="post">{% include "admin/_csrf.html" %}
+{% for key, label in fields %}
+{% if key in ('hero_text',) %}<label>{{ label }}<textarea name="{{ key }}" rows="3">{{ site[key] }}</textarea></label>
+{% else %}<label>{{ label }}<input name="{{ key }}" value="{{ site[key] }}"></label>{% endif %}
+{% endfor %}
+<button class="btn">Saqlash</button></form>
+{% endblock %}

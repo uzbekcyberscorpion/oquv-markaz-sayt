@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block title %}Foydalanuvchilar{% endblock %}
+{% block content %}
+<div class="top"><h1>Foydalanuvchilar</h1></div>
+<p class="muted">Ustozlar oʻz login-paroli bilan kirib, faqat oʻz guruhlarida davomat va baho qoʻyadi.</p>
+<div class="scroll"><table class="tbl"><tr><th>Login</th><th>Ism</th><th>Rol</th><th>Ustoz profili</th><th>Holat</th><th></th></tr>
+{% for u in rows %}<tr class="{{ 'dim' if not u.active }}"><td><b>{{ u.username }}</b></td><td>{{ u.full_name }}</td><td>{{ "Admin" if u.role == "admin" else "Ustoz" }}</td><td>{{ u.teacher_name or '—' }}</td><td>{{ "Faol" if u.active else "Oʻchirilgan" }}</td>
+<td><form class="inline" method="post" action="/admin/foydalanuvchilar/{{ u.id }}">{% include "admin/_csrf.html" %}
+<input name="password" placeholder="Yangi parol" minlength="6" style="max-width:140px"><button class="btn ghost sm" name="action" value="password">Parol</button>
+<button class="btn ghost sm" name="action" value="toggle" formnovalidate>{{ "Oʻchirish" if u.active else "Yoqish" }}</button></form></td></tr>{% endfor %}</table></div>
+<form class="card-form" method="post">{% include "admin/_csrf.html" %}<h2>Yangi foydalanuvchi</h2>
+<div class="two"><label>Login<input name="username" required minlength="3"></label><label>Parol<input name="password" required minlength="6"></label></div>
+<div class="two"><label>Ism<input name="full_name"></label>
+<label>Rol<select name="role"><option value="teacher">Ustoz</option><option value="admin">Admin</option></select></label></div>
+<label>Ustoz profili (ustoz uchun)<select name="teacher_id"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></label>
+<button class="btn">Yaratish</button></form>
+{% endblock %}

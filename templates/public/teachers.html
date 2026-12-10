@@ -1,0 +1,10 @@
+{% extends "public/base.html" %}
+{% block title %}Ustozlar{% endblock %}
+{% block description %}Markazimiz ustozlari.{% endblock %}
+{% block content %}
+<div class="wrap page-head"><h1>Ustozlarimiz</h1><p class="sub">Tajribali va gʻamxoʻr mutaxassislar.</p></div>
+<section style="padding-top:12px"><div class="wrap"><div class="grid">
+{% for t in teachers %}{% with full=True %}{% include "public/_teacher_card.html" %}{% endwith %}{% endfor %}
+</div></div></section>
+{% include "public/_cta.html" %}
+{% endblock %}

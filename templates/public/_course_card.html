@@ -1,0 +1,4 @@
+<div class="card"><h3>{{ c.title }}</h3><p>{{ c.short }}</p>
+{% if full %}<ul>{% for f in c.features|lines %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+<p><a class="more" href="/kurslar/{{ c.slug }}">Batafsil →</a></p>
+<div class="meta"><span>{{ c.duration }}</span><b>{{ c.price|money }} / oy</b></div></div>

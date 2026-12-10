@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{% endblock %} — {{ site.center_name }}</title>
+<meta name="description" content="{% block description %}{{ site.hero_text }}{% endblock %}">
+<meta property="og:title" content="{{ self.title() }} — {{ site.center_name }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+<link rel="stylesheet" href="/style.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/">{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
+<nav>
+{% for key, href, label in [("home", "/", "Bosh sahifa"), ("kurslar", "/kurslar", "Kurslar"), ("ustozlar", "/ustozlar", "Ustozlar"), ("natijalar", "/natijalar", "Natijalar"), ("yangiliklar", "/yangiliklar", "Yangiliklar"), ("aloqa", "/aloqa", "Aloqa")] %}
+<a class="link{{ ' on' if page == key }}" href="{{ href }}">{{ label }}</a>
+{% endfor %}
+<a class="link" href="/kabinet">Kabinet</a>
+<a class="btn sm" href="/aloqa#ariza">Ariza</a>
+</nav>
+</div></header>
+<main>{% block content %}{% endblock %}</main>
+<footer><div class="wrap foot">
+<div><a class="brand" href="/">{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
+<p>{{ site.address }}</p></div>
+<div><p>📞 <a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></p>
+{% if site.telegram %}<p>✈️ <a href="https://t.me/{{ site.telegram }}" rel="noopener">@{{ site.telegram }}</a></p>{% endif %}
+{% if site.instagram %}<p>📷 <a href="https://instagram.com/{{ site.instagram }}" rel="noopener">@{{ site.instagram }}</a></p>{% endif %}</div>
+<div><p>🕘 {{ site.work_hours }}</p><p><a href="/kabinet">Oʻquvchi kabineti</a> · <a href="/admin/login">Xodimlar</a></p></div>
+</div><div class="wrap copy">© <span id="y"></span> {{ site.center_name }}</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

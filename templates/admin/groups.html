@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% block title %}Guruhlar{% endblock %}
+{% block content %}
+<div class="top"><h1>{{ "Guruhlar" if user.role == "admin" else "Mening guruhlarim" }}</h1>{% if user.role == "admin" %}<a class="btn sm" href="/admin/guruhlar/yangi">+ Yangi guruh</a>{% endif %}</div>
+{% if user.role != "admin" and not user.teacher_id %}<p class="note">Hisobingiz hali ustoz profiliga bogʻlanmagan. Administratorga murojaat qiling.</p>{% endif %}
+<div class="grid">
+{% for g in groups %}<a class="card link-card {{ 'dim' if g.status == 'finished' }}" href="/admin/guruhlar/{{ g.id }}">
+<h3>{{ g.name }}</h3><p>{{ g.course_title or '' }}{% if g.teacher_name %} · {{ g.teacher_name }}{% endif %}</p>
+<p>🗓 {{ g.days or '—' }} · 🕒 {{ g.time or '—' }}{% if g.room %} · 🚪 {{ g.room }}{% endif %}</p>
+<div class="meta"><span>👥 {{ g.n }} oʻquvchi</span><b>{{ g.price|money }}</b></div>
+{% if g.status == 'finished' %}<span class="tag">Tugagan</span>{% endif %}</a>
+{% else %}<p class="muted">Guruh yoʻq.</p>{% endfor %}
+</div>
+{% endblock %}

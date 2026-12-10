@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% block title %}Baholar{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Baholar va testlar</h1><a class="muted" href="/admin/guruhlar/{{ g.id }}">← {{ g.name }}</a></div></div>
+{% if students %}<form method="post" class="card-form">{% include "admin/_csrf.html" %}
+<h2>Yangi test natijalari</h2>
+<div class="two"><label>Test nomi<input name="title" placeholder="Oylik test — Dekabr" required></label>
+<label>Sana<input name="date" type="date" value="{{ today }}"></label></div>
+<label style="max-width:200px">Maksimal ball<input name="max_score" type="number" min="1" value="100"></label>
+<div class="score-list">{% for s in students %}<label class="score">{{ s.full_name }}<input name="score_{{ s.id }}" type="number" min="0" inputmode="numeric" placeholder="—"></label>{% endfor %}</div>
+<button class="btn">Saqlash</button></form>{% endif %}
+<div class="panel-box"><h2>Natijalar</h2><div class="scroll"><table class="tbl"><tr><th>Sana</th><th>Test</th><th>Oʻquvchi</th><th>Ball</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.date }}</td><td>{{ r.title }}</td><td>{{ r.full_name }}</td><td><b>{{ r.score }}</b>/{{ r.max_score }}</td>
+<td><form method="post" action="/admin/baholar/{{ r.id }}/ochirish" data-confirm="Natija oʻchirilsinmi?">{% include "admin/_csrf.html" %}<button class="x">✕</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="muted">Hali natija yoʻq.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}
