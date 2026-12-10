@@ -55,6 +55,7 @@ def create_app(test_config=None):
 
     app.jinja_env.filters["money"] = services.money
     app.jinja_env.filters["lines"] = lambda s: [x.strip() for x in (s or "").splitlines() if x.strip()]
+    app.jinja_env.filters["course_icon"] = services.course_icon
     app.jinja_env.filters["initials"] = lambda s: "".join(w[0] for w in (s or "?").split()[:2]).upper()
 
     from .public import bp as public_bp

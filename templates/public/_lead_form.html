@@ -1,0 +1,8 @@
+<form class="lead-form{{ ' plain-form' if plain }}" novalidate>
+<label>Ismingiz<input name="name" type="text" placeholder="Masalan, Dilnoza" autocomplete="name" required></label>
+<label>Telefon raqamingiz<input name="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" inputmode="tel" required></label>
+<label>Qaysi kurs qiziqtiradi?<select name="course">{% for c in courses %}<option{{ ' selected' if c.title == selected }}>{{ c.title }}</option>{% endfor %}<option>Hali bilmayman</option></select></label>
+<label class="hp" aria-hidden="true">Veb-sayt<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+<button class="btn block lg" type="submit">Bepul sinov darsiga yozilish →</button>
+<p class="form-msg" role="status" aria-live="polite"></p>
+</form>

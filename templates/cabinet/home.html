@@ -1,6 +1,7 @@
 {% extends "public/base.html" %}
 {% block title %}Shaxsiy kabinet{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}{% endblock %}
 {% block content %}
 <div class="wrap page-head"><div class="top"><div><h1>Salom, {{ student.full_name.split()[0] }}!</h1><p class="sub">Shaxsiy kabinetingiz</p></div>
 <form method="post" action="/kabinet/chiqish"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">Chiqish</button></form></div>

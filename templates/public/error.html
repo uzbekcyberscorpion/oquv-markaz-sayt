@@ -1,5 +1,6 @@
 {% extends "public/base.html" %}
 {% block title %}{{ code }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
-<div class="wrap page-head center"><h1>{{ code }}</h1><p class="sub">{{ message }}</p><a class="btn" href="/">Bosh sahifaga</a></div>
+<div class="wrap page-head center" style="padding:90px 20px"><h1 class="grad-text" style="font-size:5rem;margin:0">{{ code }}</h1><p class="sub">{{ message }}</p><div class="actions" style="justify-content:center"><a class="btn" href="/">Bosh sahifaga</a><a class="btn ghost" href="/kurslar">Kurslar</a></div></div>
 {% endblock %}

@@ -19,10 +19,13 @@ def schedule():
 
 @bp.get("/")
 def home():
-    return render_template("public/home.html", page="home", courses=active_courses(),
+    faqs = db.all("SELECT * FROM faqs ORDER BY sort, id")
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": f["question"],
+                              "acceptedAnswer": {"@type": "Answer", "text": f["answer"]}} for f in faqs]} if faqs else None
+    return render_template("public/home.html", page="home", courses=active_courses(), faqs=faqs, faq_ld=faq_ld,
                            teachers=db.all("SELECT * FROM teachers WHERE active=1 ORDER BY sort, id LIMIT 4"),
                            testimonials=db.all("SELECT * FROM testimonials WHERE active=1 ORDER BY sort, id"),
-                           faqs=db.all("SELECT * FROM faqs ORDER BY sort, id"),
                            news=db.all("SELECT * FROM news WHERE published=1 ORDER BY id DESC LIMIT 3"))
 
 

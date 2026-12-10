@@ -1,37 +1,62 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
+<script>document.documentElement.classList.add("js")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block title %}{% endblock %} — {{ site.center_name }}</title>
 <meta name="description" content="{% block description %}{{ site.hero_text }}{% endblock %}">
+{% set canonical = (config.SITE_URL or request.url_root.rstrip('/')) ~ request.path %}
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:site_name" content="{{ site.center_name }}">
 <meta property="og:title" content="{{ self.title() }} — {{ site.center_name }}">
 <meta property="og:description" content="{{ self.description() }}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:locale" content="uz_UZ">
+<meta name="theme-color" content="#3b5bfd">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  "name": site.center_name,
+  "url": config.SITE_URL or request.url_root.rstrip('/'),
+  "telephone": site.phone,
+  "address": {"@type": "PostalAddress", "streetAddress": site.address, "addressCountry": "UZ"},
+  "sameAs": ([("https://t.me/" ~ site.telegram)] if site.telegram else []) + ([("https://instagram.com/" ~ site.instagram)] if site.instagram else [])
+}|tojson }}</script>
 {% block head %}{% endblock %}
 </head>
-<body>
-<header><div class="wrap bar">
-<a class="brand" href="/">{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
-<nav>
+<body class="{% block body_class %}has-bar{% endblock %}">
+<a class="skip" href="#main">Asosiy qismga oʻtish</a>
+<header class="site-header" id="top"><div class="wrap bar">
+<a class="brand" href="/"><i class="logo">🎓</i>{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
+<nav class="main-nav" id="nav" aria-label="Asosiy menyu">
 {% for key, href, label in [("home", "/", "Bosh sahifa"), ("kurslar", "/kurslar", "Kurslar"), ("ustozlar", "/ustozlar", "Ustozlar"), ("natijalar", "/natijalar", "Natijalar"), ("yangiliklar", "/yangiliklar", "Yangiliklar"), ("aloqa", "/aloqa", "Aloqa")] %}
 <a class="link{{ ' on' if page == key }}" href="{{ href }}">{{ label }}</a>
 {% endfor %}
-<a class="link" href="/kabinet">Kabinet</a>
-<a class="btn sm" href="/aloqa#ariza">Ariza</a>
+<a class="link" href="/kabinet">👤 Kabinet</a>
 </nav>
+<div class="header-actions">
+<a class="header-phone" href="tel:{{ site.phone|replace(' ', '') }}">📞 {{ site.phone }}</a>
+<a class="btn sm" href="/aloqa#ariza">Bepul darsga yozilish</a>
+<button class="burger" type="button" aria-label="Menyu" aria-controls="nav" aria-expanded="false"><span></span></button>
+</div>
 </div></header>
-<main>{% block content %}{% endblock %}</main>
-<footer><div class="wrap foot">
-<div><a class="brand" href="/">{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
-<p>{{ site.address }}</p></div>
-<div><p>📞 <a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></p>
-{% if site.telegram %}<p>✈️ <a href="https://t.me/{{ site.telegram }}" rel="noopener">@{{ site.telegram }}</a></p>{% endif %}
-{% if site.instagram %}<p>📷 <a href="https://instagram.com/{{ site.instagram }}" rel="noopener">@{{ site.instagram }}</a></p>{% endif %}</div>
-<div><p>🕘 {{ site.work_hours }}</p><p><a href="/kabinet">Oʻquvchi kabineti</a> · <a href="/admin/login">Xodimlar</a></p></div>
-</div><div class="wrap copy">© <span id="y"></span> {{ site.center_name }}</div></footer>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="wrap foot">
+<div><a class="brand" href="/"><i class="logo">🎓</i>{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
+<p style="margin-top:14px">{{ site.hero_text }}</p>
+<div class="socials">{% if site.telegram %}<a href="https://t.me/{{ site.telegram }}" rel="noopener" aria-label="Telegram">✈️</a>{% endif %}{% if site.instagram %}<a href="https://instagram.com/{{ site.instagram }}" rel="noopener" aria-label="Instagram">📷</a>{% endif %}<a href="tel:{{ site.phone|replace(' ', '') }}" aria-label="Qoʻngʻiroq">📞</a></div></div>
+<div><h4>Markaz</h4><ul><li><a href="/kurslar">Kurslar</a></li><li><a href="/ustozlar">Ustozlar</a></li><li><a href="/natijalar">Natijalar</a></li><li><a href="/yangiliklar">Yangiliklar</a></li></ul></div>
+<div><h4>Aloqa</h4><p>📍 {{ site.address }}</p><p>📞 <a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></p><p>🕘 {{ site.work_hours }}</p></div>
+<div><h4>Kirish</h4><ul><li><a href="/kabinet">Oʻquvchi kabineti</a></li><li><a href="/admin/login">Xodimlar uchun</a></li><li><a href="/aloqa#ariza">Ariza qoldirish</a></li></ul></div>
+</div><div class="wrap copy">© <span id="y"></span> {{ site.center_name }}. Barcha huquqlar himoyalangan.</div></footer>
+<div class="mobile-bar"><a class="btn ghost" href="tel:{{ site.phone|replace(' ', '') }}">📞 Qoʻngʻiroq</a><a class="btn" href="/aloqa#ariza">Bepul darsga yozilish</a></div>
 <script src="/app.js"></script>
 </body>
 </html>

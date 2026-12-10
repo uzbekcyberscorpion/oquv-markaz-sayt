@@ -1,10 +1,10 @@
 {% extends "public/base.html" %}
-{% block title %}Yangiliklar{% endblock %}
-{% block description %}Markaz yangiliklari va eʼlonlari.{% endblock %}
+{% block title %}Yangiliklar va eʼlonlar{% endblock %}
+{% block description %}{{ site.center_name }} yangiliklari: yangi guruhlar, tadbirlar va chegirmalar.{% endblock %}
 {% block content %}
-<div class="wrap page-head"><h1>Yangiliklar va eʼlonlar</h1><p class="sub">Yangi guruhlar, tadbirlar va chegirmalar.</p></div>
-<section style="padding-top:12px"><div class="wrap"><div class="grid">
-{% for n in items %}<a class="card link-card" href="/yangiliklar/{{ n.slug }}"><small>{{ n.created_at[:10] }}</small><h3>{{ n.title }}</h3><p>{{ n.body|truncate(140) }}</p></a>
+<div class="wrap page-head"><div class="crumbs"><a href="/">Bosh sahifa</a> / Yangiliklar</div><h1>Yangiliklar va eʼlonlar</h1><p class="sub">Yangi guruhlar, tadbirlar va chegirmalar.</p></div>
+<section style="padding-top:8px"><div class="wrap"><div class="grid three">
+{% for n in items %}<a class="card link-card reveal" href="/yangiliklar/{{ n.slug }}"><small>📅 {{ n.created_at[:10] }}</small><h3 style="margin-top:8px">{{ n.title }}</h3><p>{{ n.body|truncate(140) }}</p><span class="more">Oʻqish →</span></a>
 {% else %}<p class="sub">Hozircha yangilik yoʻq.</p>{% endfor %}
 </div></div></section>
 {% endblock %}

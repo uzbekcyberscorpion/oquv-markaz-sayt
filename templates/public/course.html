@@ -1,20 +1,28 @@
 {% extends "public/base.html" %}
-{% block title %}{{ course.title }}{% endblock %}
-{% block description %}{{ course.short }}{% endblock %}
+{% block title %}{{ course.title }} kursi{% endblock %}
+{% block description %}{{ course.short }} Narxi: {{ course.price|money }} / oy. Birinchi sinov darsi bepul.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Course", "name": course.title, "description": course.description or course.short, "provider": {"@type": "EducationalOrganization", "name": site.center_name}, "offers": {"@type": "Offer", "price": course.price, "priceCurrency": "UZS", "category": "Oylik toʻlov"}}|tojson }}</script>{% endblock %}
 {% block content %}
-<div class="wrap page-head"><p><a class="more" href="/kurslar">← Barcha kurslar</a></p><h1>{{ course.title }}</h1><p class="sub">{{ course.short }}</p></div>
-<section style="padding-top:12px"><div class="wrap apply">
+<div class="wrap page-head"><div class="crumbs"><a href="/">Bosh sahifa</a> / <a href="/kurslar">Kurslar</a> / {{ course.title }}</div>
+<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="course-ic" style="width:68px;height:68px;font-size:2rem;background:var(--accent-soft)">{{ course.title|course_icon }}</div>
+<div><h1 style="margin:0">{{ course.title }}</h1><p class="sub" style="margin:6px 0 0">{{ course.short }}</p></div></div></div>
+<section style="padding-top:20px"><div class="wrap apply">
 <div>
-{% if course.description %}<p class="lead-text">{{ course.description }}</p>{% endif %}
-{% if course.features %}<h2>Kursda nimalar bor</h2><ul class="checks">{% for f in course.features|lines %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
-{% if groups %}<h2>Guruhlar</h2><div class="scroll"><table class="tbl"><tr><th>Guruh</th><th>Kunlar</th><th>Vaqt</th><th>Ustoz</th></tr>
-{% for g in groups %}<tr><td>{{ g.name }}</td><td>{{ g.days }}</td><td>{{ g.time }}</td><td>{{ g.teacher_name or "—" }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if course.description %}{% for p in course.description.split("\n\n") %}<p class="lead-text">{{ p }}</p>{% endfor %}{% endif %}
+{% if course.features %}<h2 style="margin-top:28px">Kursda nimalar bor</h2><ul class="checks">{% for f in course.features|lines %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+{% if groups %}<h2>Guruhlar</h2><div class="card" style="padding:8px"><div class="scroll"><table class="tbl"><tr><th>Guruh</th><th>Kunlar</th><th>Vaqt</th><th>Ustoz</th></tr>
+{% for g in groups %}<tr><td>{{ g.name }}</td><td>{{ g.days }}</td><td>{{ g.time }}</td><td>{{ g.teacher_name or "—" }}</td></tr>{% endfor %}</table></div></div>{% endif %}
 </div>
 <aside class="card facts">
 <p><span>Davomiyligi</span><b>{{ course.duration or "—" }}</b></p>
 <p><span>Daraja</span><b>{{ course.level or "—" }}</b></p>
-<p><span>Narxi</span><b class="price">{{ course.price|money }} / oy</b></p>
-<a class="btn" href="/aloqa?kurs={{ course.title|urlencode }}#ariza">Bepul sinov darsiga yozilish</a>
+<p><span>Guruhda</span><b>8–10 kishi</b></p>
+<p style="border:0"><span>Narxi</span><b class="price">{{ course.price|money }} <small>/ oy</small></b></p>
+<a class="btn block lg" href="/aloqa?kurs={{ course.title|urlencode }}#ariza">Bepul sinov darsiga yozilish</a>
+<a class="btn ghost block" href="tel:{{ site.phone|replace(' ', '') }}" style="margin-top:8px">📞 {{ site.phone }}</a>
 </aside>
 </div></section>
+{% set others = courses|rejectattr('id', 'equalto', course.id)|list %}
+{% if others %}<section class="alt"><div class="wrap"><div class="section-head"><span class="eyebrow">Yana</span><h2>Boshqa kurslar</h2></div>
+<div class="grid">{% for c in others[:3] %}{% with full=False, idx=loop.index %}{% include "public/_course_card.html" %}{% endwith %}{% endfor %}</div></div></section>{% endif %}
 {% endblock %}

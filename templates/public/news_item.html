@@ -2,8 +2,8 @@
 {% block title %}{{ item.title }}{% endblock %}
 {% block description %}{{ item.body|truncate(150) }}{% endblock %}
 {% block content %}
-<article class="wrap narrow page-head"><p><a class="more" href="/yangiliklar">← Yangiliklar</a></p>
-<h1>{{ item.title }}</h1><p class="sub">{{ item.created_at[:10] }}</p>
+<article class="wrap narrow page-head"><div class="crumbs"><a href="/">Bosh sahifa</a> / <a href="/yangiliklar">Yangiliklar</a></div>
+<h1>{{ item.title }}</h1><p class="sub">📅 {{ item.created_at[:10] }}</p>
 {% for p in item.body.split("\n\n") %}<p class="lead-text">{{ p }}</p>{% endfor %}</article>
 {% include "public/_cta.html" %}
 {% endblock %}
