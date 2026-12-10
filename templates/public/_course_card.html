@@ -1,4 +1,7 @@
-<div class="card"><h3>{{ c.title }}</h3><p>{{ c.short }}</p>
-{% if full %}<ul>{% for f in c.features|lines %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
-<p><a class="more" href="/kurslar/{{ c.slug }}">Batafsil →</a></p>
-<div class="meta"><span>{{ c.duration }}</span><b>{{ c.price|money }} / oy</b></div></div>
+<article class="card course-card k{{ (idx % 6) + 1 }} reveal">
+<div class="course-top"><div class="course-ic" aria-hidden="true">{{ c.title|course_icon }}</div>{% if c.level %}<span class="chip">{{ c.level }}</span>{% endif %}</div>
+<h3>{{ c.title }}</h3><p>{{ c.short }}</p>
+{% if full %}<ul class="feat">{% for f in c.features|lines %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+<div class="course-foot"><div><div class="price">{{ c.price|money }} <small>/ oy</small></div>{% if c.duration %}<small class="muted">⏱ {{ c.duration }}</small>{% endif %}</div>
+<a class="more" href="/kurslar/{{ c.slug }}">Batafsil →</a></div>
+</article>

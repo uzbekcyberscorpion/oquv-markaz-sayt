@@ -1,0 +1,100 @@
+# Saytni oʻz serveringizga oʻrnatish
+
+Har qanday Linux VPS'da ishlaydi: Ahost, UzCloud, Hetzner, DigitalOcean va boshqalar.
+Tizim toʻrt qismdan iborat va hammasi Docker'da ishlaydi:
+
+| Qism | Vazifasi |
+|---|---|
+| `app` | Sayt (Flask + gunicorn) |
+| `db` | PostgreSQL baza |
+| `caddy` | Veb-server: domen va **bepul HTTPS sertifikat** (avtomatik yangilanadi) |
+| `backup` | Har kuni bazaning zaxira nusxasi `backups/` papkasiga, 14 kun saqlanadi |
+
+## 1. Server tanlash
+
+- **Minimal:** 1 CPU, 1–2 GB RAM, 20 GB disk, **Ubuntu 22.04 yoki 24.04**
+- Server sotib olgach, sizga **IP manzil** va **root paroli** (yoki SSH kalit) beriladi.
+
+## 2. Domenni serverga yoʻnaltirish (domen boʻlsa)
+
+Domen sotib olgan joyingizda (masalan, cctld.uz roʻyxatchisi) DNS boʻlimida ikkita yozuv qoʻshing:
+
+| Turi | Nomi | Qiymati |
+|---|---|---|
+| A | `@` | server IP manzili |
+| A | `www` | server IP manzili |
+
+DNS yangilanishi 10 daqiqadan bir necha soatgacha davom etadi. Domen hali boʻlmasa, sayt IP manzil orqali ochiladi, domenni keyin ham qoʻshsa boʻladi (5-boʻlim).
+
+## 3. Oʻrnatish
+
+Kompyuteringizdan serverga ulaning (Windows'da PowerShell, Mac'da Terminal):
+
+```bash
+ssh root@SERVER_IP
+```
+
+Serverda:
+
+```bash
+apt update && apt install -y git
+git clone https://github.com/uzbekcyberscorpion/oquv-markaz-sayt.git
+cd oquv-markaz-sayt
+sudo bash deploy/install.sh
+```
+
+Skript ikki narsani soʻraydi: **domen** (yoʻq boʻlsa Enter) va **admin paroli**. Qolganini oʻzi qiladi:
+Docker'ni oʻrnatadi, firewall'ni sozlaydi, maxfiy kalitlarni yaratadi va saytni ishga tushiradi.
+
+> Repozitoriya **private** boʻlsa, `git clone` GitHub login soʻraydi. Parol oʻrniga
+> GitHub → Settings → Developer settings → **Personal access tokens** dan olingan tokenni kiriting.
+
+Tayyor! Saytni `https://domeningiz.uz` (yoki `http://SERVER_IP`) da oching. Admin panel: `/admin/login`, login `admin`.
+
+## 4. Render'dagi maʼlumotlarni koʻchirish (Neon bazasidan)
+
+Render'dagi sayt Neon bazasidan foydalangan boʻlsa, undagi arizalar, oʻquvchilar va toʻlovlarni yangi serverga oʻtkazing.
+Neon'dagi ulanish manzili Render → Environment → `DATABASE_URL` da turadi.
+
+```bash
+cd ~/oquv-markaz-sayt
+docker compose stop app
+docker compose exec -T db psql -U markaz -d markaz -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+docker run --rm postgres:17-alpine pg_dump --no-owner --no-acl "NEON_DATABASE_URL" \
+  | docker compose exec -T db psql -U markaz -d markaz -q
+docker compose start app
+```
+
+`NEON_DATABASE_URL` oʻrniga Neon manzilini qoʻying (qoʻshtirnoq ichida qoldiring).
+Hammasi koʻchganini tekshirgandan keyin Render'dagi saytni oʻchirsangiz boʻladi.
+
+## 5. Kundalik ishlar
+
+| Vazifa | Buyruq (`oquv-markaz-sayt` papkasida) |
+|---|---|
+| GitHub'dagi yangi versiyani oʻrnatish | `sudo bash deploy/update.sh` |
+| Holatni koʻrish | `docker compose ps` |
+| Sayt loglari (xatolar) | `docker compose logs app --tail 100` |
+| Qayta ishga tushirish | `docker compose restart app` |
+| Zaxira nusxalar roʻyxati | `ls -lh backups/` |
+| Zaxiradan tiklash | `sudo bash deploy/restore.sh backups/FAYL.sql.gz` |
+| Sozlamalarni oʻzgartirish | `nano .env`, keyin `docker compose up -d` |
+
+**Domenni keyinroq qoʻshish:** `nano .env` da quyidagilarni yozing, soʻng `docker compose up -d`:
+
+```
+DOMAIN=markaz.uz, www.markaz.uz
+SITE_URL=https://markaz.uz
+COOKIE_SECURE=1
+```
+
+**Telegram xabarnomalari:** `.env` dagi `BOT_TOKEN` va `CHAT_ID` ni toʻldirib, `docker compose up -d`.
+
+## 6. Muhim
+
+- **Zaxira nusxalarni boshqa joyda ham saqlang.** `backups/` papkasi shu serverda turadi.
+  Server butunlay ishdan chiqsa, ular ham yoʻqoladi. Haftada bir marta kompyuteringizga yuklab oling:
+  `scp root@SERVER_IP:~/oquv-markaz-sayt/backups/*.sql.gz .`
+- `.env` faylida parollar bor: uni hech kimga yubormang va GitHub'ga yuklamang (u `.gitignore` da).
+- Sayt holatini kuzatish uchun bepul monitoring (masalan, UptimeRobot) ga `https://domeningiz.uz/health` manzilini qoʻshing.
+  Sayt ishlamay qolsa, sizga xabar keladi.

@@ -3,6 +3,7 @@ import secrets
 
 from dotenv import load_dotenv
 from flask import Flask, abort, request, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 
 from . import db, services
@@ -30,6 +31,9 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    if os.environ.get("BEHIND_PROXY") == "1":  # Caddy/Nginx ortida: haqiqiy IP va https ni bilish uchun
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     app.teardown_appcontext(db.close_db)
 
     @app.before_request
@@ -51,6 +55,7 @@ def create_app(test_config=None):
 
     app.jinja_env.filters["money"] = services.money
     app.jinja_env.filters["lines"] = lambda s: [x.strip() for x in (s or "").splitlines() if x.strip()]
+    app.jinja_env.filters["course_icon"] = services.course_icon
     app.jinja_env.filters["initials"] = lambda s: "".join(w[0] for w in (s or "?").split()[:2]).upper()
 
     from .public import bp as public_bp

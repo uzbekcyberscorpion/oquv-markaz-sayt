@@ -43,6 +43,8 @@ Birinchi ishga tushishda `admin` loginli foydalanuvchi `ADMIN_PASSWORD` paroli b
 
 Productionda: `gunicorn app:app`.
 
+**Oʻz serveringizga (VPS) oʻrnatish:** [DEPLOY.md](DEPLOY.md). Docker, PostgreSQL, avtomatik HTTPS va kunlik zaxira nusxa bir buyruq bilan oʻrnatiladi.
+
 ## Testlar
 
 ```bash
@@ -66,4 +68,6 @@ markaz/
 templates/          Jinja shablonlari (public, admin, cabinet, auth)
 static/             style.css, admin.css, app.js
 tests/              pytest testlari
+deploy/             server skriptlari: install, update, restore, backup, Caddyfile
+Dockerfile, docker-compose.yml, gunicorn.conf.py
 ```

@@ -72,6 +72,17 @@ def unique_slug(table, title, exclude_id=None):
         slug, n = f"{base}-{n}", n + 1
 
 
+COURSE_ICONS = [("ielts", "🎯"), ("ingliz", "🇬🇧"), ("english", "🇬🇧"), ("rus", "🇷🇺"), ("koreys", "🇰🇷"),
+                ("arab", "🇸🇦"), ("nemis", "🇩🇪"), ("turk", "🇹🇷"), ("matem", "📐"), ("fizika", "⚛️"),
+                ("kimyo", "🧪"), ("biolog", "🧬"), ("tarix", "📜"), ("dastur", "💻"), ("python", "🐍"),
+                ("kompyuter", "🖥️"), ("dizayn", "🎨"), ("buxgalter", "📊"), ("mental", "🧠"), ("sat", "📝")]
+
+
+def course_icon(title):
+    t = (title or "").lower()
+    return next((icon for key, icon in COURSE_ICONS if key in t), "📘")
+
+
 def digits(phone):
     return re.sub(r"\D", "", phone or "")
 
