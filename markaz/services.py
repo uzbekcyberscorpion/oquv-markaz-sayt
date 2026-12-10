@@ -1,0 +1,154 @@
+"""Umumiy yordamchi funksiyalar: vaqt, sozlamalar, Telegram, qarzdorlik hisobi."""
+import re
+from datetime import datetime, timedelta, timezone
+
+import requests
+from flask import current_app
+
+from . import db
+
+TASHKENT = timezone(timedelta(hours=5))
+
+LEAD_STATUSES = {"yangi": "🆕 Yangi", "boglanildi": "📞 Bogʻlanildi", "sinov": "🧪 Sinov darsida",
+                 "yozildi": "✅ Yozildi", "rad": "❌ Rad etdi"}
+PAY_METHODS = {"naqd": "Naqd", "karta": "Karta", "click": "Click", "payme": "Payme", "otkazma": "Oʻtkazma"}
+WEEKDAYS = ["Du", "Se", "Chor", "Pay", "Ju", "Sha", "Yak"]
+
+DEFAULT_SETTINGS = {
+    "center_name": "Namuna Oʻquv Markazi",
+    "brand_main": "Namuna",
+    "brand_accent": "Academy",
+    "hero_title": "Bilim — kelajak sari birinchi qadam",
+    "hero_text": "Ingliz tili, IELTS, matematika va dasturlash kurslari. Kichik guruhlar, tajribali ustozlar va qulay jadval.",
+    "stat_students": "500+",
+    "stat_teachers": "12",
+    "stat_years": "5 yil",
+    "address": "Toshkent shahri, manzilni shu yerga yozing",
+    "phone": "+998 XX XXX XX XX",
+    "telegram": "namuna_academy",
+    "instagram": "",
+    "work_hours": "Dushanba–Shanba, 09:00–20:00",
+    "map_embed": "",
+}
+
+
+def now():
+    return datetime.now(TASHKENT)
+
+
+def now_str():
+    return now().strftime("%Y-%m-%d %H:%M")
+
+
+def today():
+    return now().strftime("%Y-%m-%d")
+
+
+def this_month():
+    return now().strftime("%Y-%m")
+
+
+def money(value):
+    try:
+        return f"{int(value or 0):,}".replace(",", " ") + " soʻm"
+    except (TypeError, ValueError):
+        return "0 soʻm"
+
+
+def slugify(text):
+    table = str.maketrans({"ʻ": "", "ʼ": "", "'": "", "`": "", "‘": "", "’": ""})
+    text = text.lower().translate(table)
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    return text or "sahifa"
+
+
+def unique_slug(table, title, exclude_id=None):
+    base = slugify(title)
+    slug, n = base, 2
+    while True:
+        row = db.one(f"SELECT id FROM {table} WHERE slug=?", (slug,))
+        if not row or row["id"] == exclude_id:
+            return slug
+        slug, n = f"{base}-{n}", n + 1
+
+
+def digits(phone):
+    return re.sub(r"\D", "", phone or "")
+
+
+def to_int(value, default=0):
+    try:
+        return int(str(value).replace(" ", "").replace(",", ""))
+    except (TypeError, ValueError):
+        return default
+
+
+# ---------- Sozlamalar ----------
+def get_settings():
+    data = dict(DEFAULT_SETTINGS)
+    for row in db.all("SELECT key, value FROM settings"):
+        data[row["key"]] = row["value"]
+    return data
+
+
+def save_setting(key, value):
+    if db.one("SELECT key FROM settings WHERE key=?", (key,)):
+        db.run("UPDATE settings SET value=? WHERE key=?", (value, key))
+    else:
+        db.run("INSERT INTO settings (key, value) VALUES (?, ?)", (key, value))
+
+
+# ---------- Telegram ----------
+def notify(text):
+    token = current_app.config.get("BOT_TOKEN")
+    chat_id = current_app.config.get("CHAT_ID")
+    if not token or not chat_id or current_app.config.get("TESTING"):
+        return
+    try:  # Telegram ishlamasa ham asosiy amal bajarilaveradi
+        requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                      json={"chat_id": chat_id, "text": text}, timeout=10)
+    except requests.RequestException:
+        pass
+
+
+# ---------- To'lov va qarzdorlik ----------
+def months_between(start_month, end_month):
+    """'2026-01' dan '2026-03' gacha (ikkalasi ham kiradi) oylar soni."""
+    try:
+        y1, m1 = map(int, start_month[:7].split("-"))
+        y2, m2 = map(int, end_month[:7].split("-"))
+    except ValueError:
+        return 0
+    return max(0, (y2 - y1) * 12 + (m2 - m1) + 1)
+
+
+def monthly_fee(price, discount):
+    return max(0, int(price or 0) * (100 - int(discount or 0)) // 100)
+
+
+def balances(student_id=None):
+    """Har bir (o'quvchi, guruh) uchun: kutilgan summa, to'langan, qarz."""
+    sql = """SELECT e.student_id, e.group_id, e.joined_at, e.left_at, e.discount,
+                    s.full_name, s.phone, g.name AS group_name, g.price
+             FROM enrollments e JOIN students s ON s.id = e.student_id
+             JOIN class_groups g ON g.id = e.group_id WHERE s.status = 'active'"""
+    params = ()
+    if student_id:
+        sql += " AND e.student_id = ?"
+        params = (student_id,)
+    rows = db.all(sql, params)
+    paid = {(p["student_id"], p["group_id"]): p["total"] for p in db.all(
+        "SELECT student_id, group_id, SUM(amount) AS total FROM payments GROUP BY student_id, group_id")}
+    current = this_month()
+    result = []
+    for r in rows:
+        end = r["left_at"][:7] if r["left_at"] else current
+        fee = monthly_fee(r["price"], r["discount"])
+        expected = fee * months_between(r["joined_at"], end)
+        got = int(paid.get((r["student_id"], r["group_id"]), 0) or 0)
+        result.append({**r, "fee": fee, "expected": expected, "paid": got, "debt": expected - got})
+    return result
+
+
+def debtors():
+    return sorted((b for b in balances() if b["debt"] > 0), key=lambda b: -b["debt"])

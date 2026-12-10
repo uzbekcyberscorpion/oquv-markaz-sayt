@@ -1,0 +1,69 @@
+# Oʻquv markaz sayti va boshqaruv tizimi
+
+Flask asosidagi toʻliq tizim: ochiq sayt, admin panel (CRM), ustoz paneli va oʻquvchi kabineti.
+
+## Imkoniyatlar
+
+**Ochiq sayt.** Barcha kontent admin paneldan tahrirlanadi.
+- Bosh sahifa: kurslar, ustozlar, natijalar, yangiliklar, FAQ
+- Kurslar roʻyxati va har bir kurs sahifasi (`/kurslar/<slug>`), dars jadvali
+- Ustozlar, natijalar va fikrlar, yangiliklar va eʼlonlar
+- Aloqa: ariza formasi (spam himoyasi bilan), xarita, ijtimoiy tarmoqlar
+- SEO: `sitemap.xml`, `robots.txt`, meta va OpenGraph teglari
+
+**Admin panel (`/admin`)**
+- Bosh panel: yangi arizalar, faol oʻquvchilar, oylik tushum, umumiy qarz, tushum grafigi
+- Arizalar: holatlar, izoh, qidiruv, arizani bir bosishda oʻquvchiga aylantirish, CSV eksport
+- Oʻquvchilar: profil, ota-ona telefoni, guruhlar, chegirma (%), kabinet paroli, CSV eksport
+- Guruhlar: kurs, ustoz, kunlar, vaqt, xona, narx
+- Davomat (sana boʻyicha) va baholar (test natijalari)
+- Toʻlovlar: oy va usul boʻyicha (naqd, karta, Click, Payme), oylik hisobot, CSV
+- Qarzdorlar: avtomatik hisob (qoʻshilgan oydan shu oygacha toʻlov, chegirma bilan, minus toʻlangan summa)
+- Kontent: kurslar, ustozlar, natijalar, savollar, yangiliklar
+- Sozlamalar: markaz nomi, telefon, manzil, Telegram, Instagram, xarita, bosh sahifa matni
+- Foydalanuvchilar: admin va ustoz hisoblari
+
+**Ustoz paneli.** Ustoz faqat oʻz guruhlarini koʻradi, davomat va baho qoʻyadi.
+
+**Oʻquvchi kabineti (`/kabinet`).** Oʻquvchi telefon raqami va admin bergan parol bilan kiradi. Guruhlari, jadvali, davomati, baholari, toʻlovlari va qarzini koʻradi, parolini oʻzgartira oladi.
+
+**Telegram xabarnomalari:** yangi ariza, qabul qilingan toʻlov, darsga kelmaganlar.
+
+**Xavfsizlik:** parollar hash qilinadi, barcha formalarda CSRF himoyasi bor, login urinishlari cheklangan, rollar boʻyicha ruxsatlar tekshiriladi.
+
+## Ishga tushirish
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env   # qiymatlarni toʻldiring
+python app.py          # http://127.0.0.1:5000
+```
+
+Birinchi ishga tushishda `admin` loginli foydalanuvchi `ADMIN_PASSWORD` paroli bilan yaratiladi va namunaviy kontent qoʻshiladi.
+
+Productionda: `gunicorn app:app`.
+
+## Testlar
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+## Tuzilma
+
+```
+app.py              kirish nuqtasi
+markaz/
+  __init__.py       ilova, CSRF, filtrlar
+  db.py             SQLite/PostgreSQL qatlami va sxema
+  services.py       sozlamalar, Telegram, qarz hisobi
+  auth.py           kirish va rollar
+  public.py         ochiq sayt
+  admin.py          admin va ustoz paneli
+  cabinet.py        oʻquvchi kabineti
+  seed.py           namunaviy kontent
+templates/          Jinja shablonlari (public, admin, cabinet, auth)
+static/             style.css, admin.css, app.js
+tests/              pytest testlari
+```

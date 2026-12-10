@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ s.full_name }}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{{ s.full_name }}</h1><span class="muted">📞 <a href="tel:{{ s.phone }}">{{ s.phone }}</a>{% if s.parent_phone %} · Ota-ona: <a href="tel:{{ s.parent_phone }}">{{ s.parent_phone }}</a>{% endif %}{% if s.birth_date %} · 🎂 {{ s.birth_date }}{% endif %}{% if s.status == 'left' %} · <b class="red">Ketgan</b>{% endif %}</span></div>
+<a class="btn ghost sm" href="/admin/oquvchilar/{{ s.id }}/tahrir">✏️ Tahrirlash</a></div>
+{% if s.note %}<p class="note">{{ s.note }}</p>{% endif %}
+{% set total_debt = bal.values()|sum(attribute='debt') %}
+<div class="kpis">
+<div class="kpi {{ 'warn' if total_debt > 0 }}"><span>Qarz</span><b>{{ total_debt|money }}</b></div>
+<div class="kpi"><span>Davomat</span><b>{% if att.total %}{{ (att.present * 100 / att.total)|round|int }}%{% else %}—{% endif %}</b><small class="muted">{{ att.present }}/{{ att.total }} dars</small></div>
+<div class="kpi"><span>Jami toʻlangan</span><b>{{ payments|sum(attribute='amount')|money }}</b></div>
+</div>
+<div class="cols">
+<div class="panel-box"><h2>Guruhlari</h2>
+{% for e in enrollments %}{% set b = bal.get(e.group_id) %}
+<div class="item {{ 'dim' if e.left_at }}"><div class="item-head"><h3><a href="/admin/guruhlar/{{ e.group_id }}">{{ e.group_name }}</a></h3>{% if e.left_at %}<span class="tag">Chiqqan {{ e.left_at }}</span>{% endif %}</div>
+<small class="muted">{{ e.days }} {{ e.time }} · {{ e.teacher_name or '' }} · {{ e.joined_at }} dan</small>
+{% if b %}<div>Oylik: <b>{{ b.fee|money }}</b> · Toʻlangan: {{ b.paid|money }} · {% if b.debt > 0 %}<b class="red">Qarz: {{ b.debt|money }}</b>{% else %}<span class="green">Qarz yoʻq</span>{% endif %}</div>{% endif %}
+<form class="inline" method="post" action="/admin/oquvchilar/{{ s.id }}/guruh/{{ e.id }}">{% include "admin/_csrf.html" %}
+<input name="discount" type="number" min="0" max="100" value="{{ e.discount }}" style="max-width:90px"> <span class="muted">% chegirma</span>
+<button class="btn ghost sm" name="action" value="discount">Saqlash</button>
+{% if e.left_at %}<button class="btn ghost sm" name="action" value="return">Qaytarish</button>{% else %}<button class="btn ghost sm danger" name="action" value="leave">Guruhdan chiqarish</button>{% endif %}</form></div>
+{% else %}<p class="muted">Hali guruhga qoʻshilmagan.</p>{% endfor %}
+<details><summary class="more">+ Guruhga qoʻshish</summary>
+<form class="inline" method="post" action="/admin/oquvchilar/{{ s.id }}/guruh">{% include "admin/_csrf.html" %}
+<select name="group_id" required>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }} — {{ g.price|money }}</option>{% endfor %}</select>
+<input name="joined_at" type="date" value="{{ today }}"><input name="discount" type="number" min="0" max="100" value="0" style="max-width:90px" title="Chegirma %">
+<button class="btn sm">Qoʻshish</button></form></details>
+</div>
+<div class="panel-box"><h2>Toʻlov qabul qilish</h2>
+<form class="card-form plain" method="post" action="/admin/oquvchilar/{{ s.id }}/tolov">{% include "admin/_csrf.html" %}
+<div class="two"><label>Summa (soʻm)<input name="amount" inputmode="numeric" required placeholder="350000"></label>
+<label>Qaysi oy uchun<input name="month" type="month" value="{{ month }}"></label></div>
+<div class="two"><label>Guruh<select name="group_id">{% for e in enrollments if not e.left_at %}<option value="{{ e.group_id }}">{{ e.group_name }}</option>{% endfor %}<option value="">—</option></select></label>
+<label>Usul<select name="method">{% for k, v in PAY_METHODS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label></div>
+<label>Izoh<input name="note" maxlength="200"></label>
+<button class="btn">💰 Qabul qilish</button></form>
+<h2>Kabinet paroli</h2>
+<p class="muted">{% if s.password_hash %}Parol oʻrnatilgan.{% else %}Parol hali oʻrnatilmagan.{% endif %} Oʻquvchi <b>/kabinet</b> sahifasiga telefon raqami va shu parol bilan kiradi.</p>
+<form class="inline" method="post" action="/admin/oquvchilar/{{ s.id }}/parol">{% include "admin/_csrf.html" %}<input name="password" minlength="6" placeholder="Yangi parol" required><button class="btn ghost sm">Oʻrnatish</button></form>
+</div>
+</div>
+<div class="panel-box"><h2>Toʻlovlar tarixi</h2>
+<div class="scroll"><table class="tbl"><tr><th>Sana</th><th>Oy</th><th>Guruh</th><th>Summa</th><th>Usul</th><th>Izoh</th><th></th></tr>
+{% for p in payments %}<tr><td>{{ p.created_at }}</td><td>{{ p.month }}</td><td>{{ p.group_name or '—' }}</td><td><b>{{ p.amount|money }}</b></td><td>{{ PAY_METHODS.get(p.method, p.method) }}</td><td>{{ p.note }}</td>
+<td><form method="post" action="/admin/tolovlar/{{ p.id }}/ochirish" data-confirm="Toʻlov oʻchirilsinmi?">{% include "admin/_csrf.html" %}<button class="x" title="Oʻchirish">✕</button></form></td></tr>
+{% else %}<tr><td colspan="7" class="muted">Toʻlov yoʻq.</td></tr>{% endfor %}</table></div></div>
+{% if grades %}<div class="panel-box"><h2>Soʻnggi baholar</h2>
+<div class="scroll"><table class="tbl"><tr><th>Sana</th><th>Guruh</th><th>Test</th><th>Ball</th></tr>
+{% for g in grades %}<tr><td>{{ g.date }}</td><td>{{ g.group_name }}</td><td>{{ g.title }}</td><td><b>{{ g.score }}</b>/{{ g.max_score }}</td></tr>{% endfor %}</table></div></div>{% endif %}
+<form method="post" action="/admin/oquvchilar/{{ s.id }}/ochirish" data-confirm="Oʻquvchi va uning barcha toʻlov, davomat maʼlumotlari oʻchiriladi. Davom etilsinmi?">{% include "admin/_csrf.html" %}<button class="btn ghost sm danger">Oʻquvchini butunlay oʻchirish</button></form>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}Arizalar{% endblock %}
+{% block content %}
+<div class="top"><h1>Arizalar ({{ total }})</h1><a class="btn ghost sm" href="/admin/arizalar.csv">⬇ Excel (CSV)</a></div>
+<div class="tabs"><a href="/admin/arizalar" class="{{ 'on' if not current }}">Hammasi ({{ total }})</a>
+{% for key, label in LEAD_STATUSES.items() %}<a href="/admin/arizalar?status={{ key }}" class="{{ 'on' if current == key }}">{{ label }} ({{ counts.get(key, 0) }})</a>{% endfor %}</div>
+<form class="search" method="get">{% if current %}<input type="hidden" name="status" value="{{ current }}">{% endif %}<input name="q" value="{{ q }}" placeholder="Ism yoki telefon boʻyicha qidirish"><button class="btn sm">Qidirish</button></form>
+{% for l in leads %}<div class="item"><div class="item-head"><h3>{{ l.name }}</h3><span class="tag">{{ LEAD_STATUSES.get(l.status, l.status) }}</span></div>
+<div>📞 <a href="tel:{{ l.phone }}">{{ l.phone }}</a> · 📚 {{ l.course }} · <small class="muted">{{ l.created_at }}</small></div>
+<form class="inline" method="post" action="/admin/arizalar/{{ l.id }}">{% include "admin/_csrf.html" %}
+<select name="status">{% for key, label in LEAD_STATUSES.items() %}<option value="{{ key }}" {{ 'selected' if l.status == key }}>{{ label }}</option>{% endfor %}</select>
+<input name="note" value="{{ l.note }}" placeholder="Izoh" maxlength="300"><button class="btn sm">Saqlash</button></form>
+<details><summary class="muted">Oʻquvchi qilish / oʻchirish</summary>
+<form class="inline" method="post" action="/admin/arizalar/{{ l.id }}/oquvchi">{% include "admin/_csrf.html" %}
+<select name="group_id"><option value="">Guruhsiz</option>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select>
+<button class="btn sm">🎓 Oʻquvchiga aylantirish</button></form>
+<form class="inline" method="post" action="/admin/arizalar/{{ l.id }}/ochirish" data-confirm="Ariza oʻchirilsinmi?">{% include "admin/_csrf.html" %}<button class="btn ghost sm danger">Oʻchirish</button></form>
+</details></div>
+{% else %}<p class="muted">Ariza topilmadi.</p>{% endfor %}
+{% endblock %}

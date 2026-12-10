@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ c.title }}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{{ item[c.fields[0][0]] or ("Yangi " ~ c.one) }}</h1><a class="muted" href="/admin/kontent/{{ kind }}">← {{ c.title }}</a></div></div>
+<form class="card-form" method="post">{% include "admin/_csrf.html" %}
+{% for name, label, type in c.fields %}
+{% if type == 'textarea' %}<label>{{ label }}<textarea name="{{ name }}" rows="{{ 8 if name == 'body' else 4 }}">{{ item[name] or '' }}</textarea></label>
+{% elif type == 'bool' %}<label class="check"><input type="checkbox" name="{{ name }}" value="1" {{ 'checked' if item[name] or not item.id }}> {{ label }}</label>
+{% elif type == 'int' %}<label>{{ label }}<input name="{{ name }}" inputmode="numeric" value="{{ item[name] if item[name] is not none else '' }}"></label>
+{% else %}<label>{{ label }}<input name="{{ name }}" value="{{ item[name] or '' }}" {{ 'required' if loop.first }}></label>{% endif %}
+{% endfor %}
+<div class="actions"><button class="btn">Saqlash</button><a class="btn ghost" href="/admin/kontent/{{ kind }}">Bekor qilish</a></div>
+</form>
+{% endblock %}

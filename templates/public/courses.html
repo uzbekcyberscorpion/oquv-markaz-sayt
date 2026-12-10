@@ -1,0 +1,14 @@
+{% extends "public/base.html" %}
+{% block title %}Kurslar{% endblock %}
+{% block description %}Kurslar, narxlar va dars jadvali.{% endblock %}
+{% block content %}
+<div class="wrap page-head"><h1>Kurslar</h1><p class="sub">Har bir kurs boʻyicha batafsil maʼlumot.</p></div>
+<section style="padding-top:12px"><div class="wrap"><div class="grid">
+{% for c in courses %}{% with full=True %}{% include "public/_course_card.html" %}{% endwith %}{% endfor %}
+</div></div></section>
+{% if groups %}<section><div class="wrap"><h2>Dars jadvali</h2><p class="sub">Sizga qulay vaqtni tanlang.</p>
+<div class="scroll"><table class="tbl"><tr><th>Kurs</th><th>Guruh</th><th>Kunlar</th><th>Vaqt</th><th>Ustoz</th></tr>
+{% for g in groups %}<tr><td>{{ g.course_title or "—" }}</td><td>{{ g.name }}</td><td>{{ g.days }}</td><td>{{ g.time }}</td><td>{{ g.teacher_name or "—" }}</td></tr>{% endfor %}
+</table></div></div></section>{% endif %}
+{% include "public/_cta.html" %}
+{% endblock %}

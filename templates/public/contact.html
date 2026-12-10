@@ -1,0 +1,25 @@
+{% extends "public/base.html" %}
+{% block title %}Aloqa{% endblock %}
+{% block description %}Bepul sinov darsiga yoziling.{% endblock %}
+{% block content %}
+<div class="wrap page-head"><h1>Aloqa</h1><p class="sub">Savollar boʻlsa, bemalol yozing.</p></div>
+<section style="padding-top:12px"><div class="wrap apply">
+<div id="ariza"><h2>Bepul sinov darsiga yoziling</h2><p class="sub">Maʼlumotlaringizni qoldiring, biz siz bilan bogʻlanamiz.</p>
+<form id="f" novalidate>
+<label>Ismingiz<input id="name" type="text" placeholder="Masalan, Dilnoza" autocomplete="name" required></label>
+<label>Telefon raqamingiz<input id="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" required></label>
+<label>Kurs<select id="course">{% for c in courses %}<option{{ ' selected' if c.title == selected }}>{{ c.title }}</option>{% endfor %}<option>Hali bilmayman</option></select></label>
+<label class="hp" aria-hidden="true">Veb-sayt<input id="website" type="text" tabindex="-1" autocomplete="off"></label>
+<button class="btn" type="submit">Yuborish</button>
+<p id="msg" role="status" aria-live="polite"></p>
+</form></div>
+<div class="contact"><h2>Bogʻlanish</h2><p class="sub">Biz bilan quyidagi usullarda bogʻlaning.</p>
+<p>📍 <span>{{ site.address }}</span></p>
+<p>📞 <a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></p>
+{% if site.telegram %}<p>✈️ <a href="https://t.me/{{ site.telegram }}" rel="noopener">Telegram: @{{ site.telegram }}</a></p>{% endif %}
+{% if site.instagram %}<p>📷 <a href="https://instagram.com/{{ site.instagram }}" rel="noopener">Instagram: @{{ site.instagram }}</a></p>{% endif %}
+<p>🕘 <span>{{ site.work_hours }}</span></p>
+{% if site.map_embed %}<iframe class="map" src="{{ site.map_embed }}" loading="lazy" title="Xarita" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif %}
+</div>
+</div></section>
+{% endblock %}

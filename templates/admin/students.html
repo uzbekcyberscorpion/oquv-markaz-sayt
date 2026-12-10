@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Oʻquvchilar{% endblock %}
+{% block content %}
+<div class="top"><h1>Oʻquvchilar ({{ students|length }})</h1><div class="actions"><a class="btn ghost sm" href="/admin/oquvchilar.csv">⬇ CSV</a><a class="btn sm" href="/admin/oquvchilar/yangi">+ Yangi oʻquvchi</a></div></div>
+<form class="search" method="get">
+<input name="q" value="{{ q }}" placeholder="Ism yoki telefon">
+<select name="group"><option value="">Barcha guruhlar</option>{% for g in groups %}<option value="{{ g.id }}" {{ 'selected' if g.id == group_id }}>{{ g.name }}</option>{% endfor %}</select>
+<select name="status"><option value="active" {{ 'selected' if status == 'active' }}>Faol</option><option value="left" {{ 'selected' if status == 'left' }}>Ketganlar</option><option value="all" {{ 'selected' if status == 'all' }}>Hammasi</option></select>
+<button class="btn sm">Koʻrsatish</button></form>
+<div class="scroll"><table class="tbl"><tr><th>F.I.Sh</th><th>Telefon</th><th>Guruhlar</th><th>Qarz</th></tr>
+{% for s in students %}<tr><td><a href="/admin/oquvchilar/{{ s.id }}"><b>{{ s.full_name }}</b></a></td><td><a href="tel:{{ s.phone }}">{{ s.phone }}</a></td>
+<td>{{ (groups_of.get(s.id) or ["—"])|join(", ") }}</td>
+<td>{% set d = debt.get(s.id, 0) %}{% if d > 0 %}<b class="red">{{ d|money }}</b>{% elif d < 0 %}<span class="green">+{{ (-d)|money }}</span>{% else %}<span class="muted">0</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">Oʻquvchi topilmadi.</td></tr>{% endfor %}</table></div>
+{% endblock %}

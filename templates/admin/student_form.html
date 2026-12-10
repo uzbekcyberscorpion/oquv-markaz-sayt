@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ "Tahrirlash" if s.id else "Yangi oʻquvchi" }}{% endblock %}
+{% block content %}
+<div class="top"><h1>{{ s.full_name if s.id else "Yangi oʻquvchi" }}</h1></div>
+<form class="card-form" method="post">{% include "admin/_csrf.html" %}
+<label>F.I.Sh<input name="full_name" value="{{ s.full_name or '' }}" required></label>
+<div class="two"><label>Telefon<input name="phone" type="tel" value="{{ s.phone or '' }}" required></label>
+<label>Ota-ona telefoni<input name="parent_phone" type="tel" value="{{ s.parent_phone or '' }}"></label></div>
+<div class="two"><label>Tugʻilgan sana<input name="birth_date" type="date" value="{{ s.birth_date or '' }}"></label>
+<label>Holat<select name="status"><option value="active">Faol</option><option value="left" {{ 'selected' if s.status == 'left' }}>Ketgan</option></select></label></div>
+{% if not s.id and groups %}<div class="two"><label>Guruh<select name="group_id"><option value="">Keyinroq</option>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }} — {{ g.price|money }}</option>{% endfor %}</select></label>
+<label>Chegirma (%)<input name="discount" type="number" min="0" max="100" value="0"></label></div>{% endif %}
+<label>Izoh<textarea name="note" rows="3">{{ s.note or '' }}</textarea></label>
+<div class="actions"><button class="btn">Saqlash</button><a class="btn ghost" href="{{ '/admin/oquvchilar/%d' % s.id if s.id else '/admin/oquvchilar' }}">Bekor qilish</a></div>
+</form>
+{% endblock %}

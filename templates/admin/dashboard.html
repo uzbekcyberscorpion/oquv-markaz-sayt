@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Bosh panel{% endblock %}
+{% block content %}
+<div class="top"><h1>Bosh panel</h1><span class="muted">{{ site.center_name }}</span></div>
+<div class="kpis">
+<a class="kpi" href="/admin/arizalar?status=yangi"><span>Yangi arizalar</span><b>{{ stats.new_leads }}</b></a>
+<a class="kpi" href="/admin/oquvchilar"><span>Faol oʻquvchilar</span><b>{{ stats.students }}</b></a>
+<a class="kpi" href="/admin/guruhlar"><span>Faol guruhlar</span><b>{{ stats.groups }}</b></a>
+<a class="kpi" href="/admin/tolovlar"><span>Shu oy tushum</span><b>{{ stats.month_income|money }}</b></a>
+<a class="kpi warn" href="/admin/qarzdorlar"><span>Umumiy qarz ({{ stats.debtors }} kishi)</span><b>{{ stats.debt_total|money }}</b></a>
+</div>
+<div class="cols">
+<div class="panel-box"><h2>Oylik tushum</h2>
+{% if income %}<div class="bars">{% for r in income %}<div class="bar-row"><span>{{ r.month }}</span><div class="track"><div class="fill" style="width:{{ (r.total * 100 / peak)|round(1) }}%"></div></div><b>{{ r.total|money }}</b></div>{% endfor %}</div>
+{% else %}<p class="muted">Hali toʻlov kiritilmagan.</p>{% endif %}</div>
+<div class="panel-box"><h2>Soʻnggi arizalar</h2>
+{% for l in leads %}<div class="row"><div><b>{{ l.name }}</b><br><small class="muted">{{ l.course }} · {{ l.created_at }}</small></div><span class="tag">{{ LEAD_STATUSES.get(l.status, l.status) }}</span></div>
+{% else %}<p class="muted">Ariza yoʻq.</p>{% endfor %}<p><a class="more" href="/admin/arizalar">Hammasi →</a></p></div>
+<div class="panel-box"><h2>Eng katta qarzlar</h2>
+{% for d in debts %}<div class="row"><div><a href="/admin/oquvchilar/{{ d.student_id }}"><b>{{ d.full_name }}</b></a><br><small class="muted">{{ d.group_name }}</small></div><b class="red">{{ d.debt|money }}</b></div>
+{% else %}<p class="muted">Qarzdorlar yoʻq 🎉</p>{% endfor %}<p><a class="more" href="/admin/qarzdorlar">Hammasi →</a></p></div>
+</div>
+{% endblock %}

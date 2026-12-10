@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ c.title }}{% endblock %}
+{% block content %}
+<div class="top"><h1>{{ c.title }}</h1><a class="btn sm" href="/admin/kontent/{{ kind }}/yangi">+ Yangi {{ c.one }}</a></div>
+<div class="scroll"><table class="tbl"><tr>{% for col in c.list %}<th>{{ labels[col] }}</th>{% endfor %}<th></th></tr>
+{% for r in rows %}<tr>{% for col in c.list %}<td>{% if loop.first %}<a href="/admin/kontent/{{ kind }}/{{ r.id }}"><b>{{ r[col] }}</b></a>
+{% elif col == 'price' %}{{ r[col]|money }}{% elif col in ('active', 'published') %}{{ '✅' if r[col] else '—' }}{% else %}{{ r[col] }}{% endif %}</td>{% endfor %}
+<td><form method="post" action="/admin/kontent/{{ kind }}/{{ r.id }}/ochirish" data-confirm="Oʻchirilsinmi?">{% include "admin/_csrf.html" %}<button class="x">✕</button></form></td></tr>
+{% else %}<tr><td colspan="{{ c.list|length + 1 }}" class="muted">Hozircha boʻsh.</td></tr>{% endfor %}</table></div>
+{% endblock %}

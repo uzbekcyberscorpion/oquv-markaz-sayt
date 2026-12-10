@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ g.name }}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{{ g.name }}</h1><span class="muted">{{ g.course_title or '' }} · {{ g.teacher_name or 'Ustoz biriktirilmagan' }} · 🗓 {{ g.days }} · 🕒 {{ g.time }}{% if g.room %} · 🚪 {{ g.room }}{% endif %}{% if user.role == 'admin' %} · {{ g.price|money }}/oy{% endif %}</span></div>
+<div class="actions"><a class="btn sm" href="/admin/guruhlar/{{ g.id }}/davomat?date={{ today }}">✅ Davomat</a><a class="btn ghost sm" href="/admin/guruhlar/{{ g.id }}/baholar">📝 Baholar</a>{% if user.role == 'admin' %}<a class="btn ghost sm" href="/admin/guruhlar/{{ g.id }}/tahrir">✏️</a>{% endif %}</div></div>
+<div class="panel-box"><h2>Oʻquvchilar ({{ students|length }})</h2>
+<div class="scroll"><table class="tbl"><tr><th>F.I.Sh</th><th>Telefon</th><th>Davomat</th>{% if user.role == 'admin' %}<th>Qarz</th>{% endif %}</tr>
+{% for s in students %}{% set a = att.get(s.id) %}{% set b = bal.get(s.id) %}<tr>
+<td>{% if user.role == 'admin' %}<a href="/admin/oquvchilar/{{ s.id }}"><b>{{ s.full_name }}</b></a>{% else %}<b>{{ s.full_name }}</b>{% endif %}</td>
+<td><a href="tel:{{ s.phone }}">{{ s.phone }}</a>{% if s.parent_phone %}<br><small class="muted">ota-ona: {{ s.parent_phone }}</small>{% endif %}</td>
+<td>{% if a and a.total %}{{ (a.present * 100 / a.total)|round|int }}% <small class="muted">({{ a.present }}/{{ a.total }})</small>{% else %}—{% endif %}</td>
+{% if user.role == 'admin' %}<td>{% if b and b.debt > 0 %}<b class="red">{{ b.debt|money }}</b>{% else %}<span class="green">✓</span>{% endif %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="4" class="muted">Guruhda oʻquvchi yoʻq.{% if user.role == 'admin' %} Oʻquvchi sahifasidan guruhga qoʻshing.{% endif %}</td></tr>{% endfor %}</table></div></div>
+<div class="cols">
+<div class="panel-box"><h2>Soʻnggi darslar</h2>{% for l in lessons %}<p><a href="/admin/guruhlar/{{ g.id }}/davomat?date={{ l.date }}">{{ l.date }}</a></p>{% else %}<p class="muted">Davomat hali olinmagan.</p>{% endfor %}</div>
+<div class="panel-box"><h2>Testlar</h2>{% for t in tests %}<p>{{ t.date }} · <b>{{ t.title }}</b> · oʻrtacha {{ t.avg|round(1) }}/{{ t.max_score }} <small class="muted">({{ t.n }} kishi)</small></p>{% else %}<p class="muted">Test natijasi yoʻq.</p>{% endfor %}</div>
+</div>
+{% endblock %}

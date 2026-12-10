@@ -1,0 +1,30 @@
+{% extends "public/base.html" %}
+{% block title %}Shaxsiy kabinet{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="wrap page-head"><div class="top"><div><h1>Salom, {{ student.full_name.split()[0] }}!</h1><p class="sub">Shaxsiy kabinetingiz</p></div>
+<form method="post" action="/kabinet/chiqish"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">Chiqish</button></form></div>
+{% include "_flash.html" %}
+<div class="stats four">
+<div class="stat"><b class="{{ 'red' if debt > 0 }}">{{ debt|money if debt > 0 else "0" }}</b><span>{{ "qarz" if debt > 0 else "qarz yoʻq ✓" }}</span></div>
+<div class="stat"><b>{{ fee|money }}</b><span>oylik toʻlov</span></div>
+<div class="stat"><b>{% if att.total %}{{ (att.present * 100 / att.total)|round|int }}%{% else %}—{% endif %}</b><span>davomat</span></div>
+<div class="stat"><b>{{ groups|length }}</b><span>guruh</span></div></div></div>
+<section style="padding-top:20px"><div class="wrap">
+<h2>Guruhlarim</h2><div class="grid">
+{% for g in groups %}<div class="card"><h3>{{ g.name }}</h3><p>{{ g.course_title or '' }}</p><p>🗓 {{ g.days }} · 🕒 {{ g.time }}{% if g.room %} · 🚪 {{ g.room }}{% endif %}</p><div class="meta"><span>🧑‍🏫 {{ g.teacher_name or '—' }}</span>{% if g.discount %}<b>−{{ g.discount }}%</b>{% endif %}</div></div>
+{% else %}<p class="sub">Hozircha guruhga qoʻshilmagansiz.</p>{% endfor %}</div></div></section>
+<section><div class="wrap cols2">
+<div><h2>Baholar</h2><div class="scroll"><table class="tbl"><tr><th>Sana</th><th>Test</th><th>Ball</th></tr>
+{% for gr in grades %}<tr><td>{{ gr.date }}</td><td>{{ gr.title }}<br><small class="muted">{{ gr.group_name }}</small></td><td><b>{{ gr.score }}</b>/{{ gr.max_score }}</td></tr>{% else %}<tr><td colspan="3" class="muted">Hali baho yoʻq.</td></tr>{% endfor %}</table></div></div>
+<div><h2>Davomat</h2><div class="scroll"><table class="tbl"><tr><th>Sana</th><th>Guruh</th><th></th></tr>
+{% for a in recent_att %}<tr><td>{{ a.date }}</td><td>{{ a.group_name }}</td><td>{{ '✅ Keldi' if a.present else '❌ Kelmadi' }}</td></tr>{% else %}<tr><td colspan="3" class="muted">Hali davomat yoʻq.</td></tr>{% endfor %}</table></div></div>
+</div></section>
+<section><div class="wrap"><h2>Toʻlovlar</h2><div class="scroll"><table class="tbl"><tr><th>Sana</th><th>Oy</th><th>Guruh</th><th>Summa</th></tr>
+{% for p in payments %}<tr><td>{{ p.created_at[:10] }}</td><td>{{ p.month }}</td><td>{{ p.group_name or '—' }}</td><td><b>{{ p.amount|money }}</b></td></tr>{% else %}<tr><td colspan="4" class="muted">Toʻlov yoʻq.</td></tr>{% endfor %}</table></div></div></section>
+<section id="sozlamalar"><div class="wrap"><div class="box" style="margin:0"><h2>Parolni oʻzgartirish</h2>
+<form method="post" action="/kabinet/parol"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<label>Joriy parol<input type="password" name="old" required autocomplete="current-password"></label>
+<label>Yangi parol<input type="password" name="new" minlength="6" required autocomplete="new-password"></label>
+<button class="btn">Oʻzgartirish</button></form></div></div></section>
+{% endblock %}

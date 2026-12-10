@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block title %}Davomat{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Davomat</h1><a class="muted" href="/admin/guruhlar/{{ g.id }}">← {{ g.name }}</a></div>
+<form class="search" method="get"><input type="date" name="date" value="{{ date }}" onchange="this.form.submit()"></form></div>
+{% if students %}
+<form method="post" class="card-form">{% include "admin/_csrf.html" %}<input type="hidden" name="date" value="{{ date }}">
+<p class="muted">{{ date }} · {% if marks %}Davomat olingan, oʻzgartirishingiz mumkin.{% else %}Hali olinmagan. Kelmaganlar belgisini olib tashlang.{% endif %}</p>
+<div class="checklist">{% for s in students %}<label class="check"><input type="checkbox" name="present" value="{{ s.id }}" {{ 'checked' if marks.get(s.id, 1) }}> {{ s.full_name }}</label>{% endfor %}</div>
+<button class="btn">Saqlash</button></form>
+{% else %}<p class="muted">Guruhda oʻquvchi yoʻq.</p>{% endif %}
+{% endblock %}

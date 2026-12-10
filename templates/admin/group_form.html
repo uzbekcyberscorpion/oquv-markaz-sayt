@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block title %}Guruh{% endblock %}
+{% block content %}
+<div class="top"><h1>{{ g.name if g.id else "Yangi guruh" }}</h1></div>
+<form class="card-form" method="post">{% include "admin/_csrf.html" %}
+<label>Guruh nomi<input name="name" value="{{ g.name or '' }}" placeholder="Masalan, Ingliz tili — Kechki" required></label>
+<div class="two"><label>Kurs<select name="course_id" id="course_sel"><option value="">—</option>{% for c in courses %}<option value="{{ c.id }}" data-price="{{ c.price }}" {{ 'selected' if g.course_id == c.id }}>{{ c.title }}</option>{% endfor %}</select></label>
+<label>Ustoz<select name="teacher_id"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}" {{ 'selected' if g.teacher_id == t.id }}>{{ t.name }}</option>{% endfor %}</select></label></div>
+<div class="two"><label>Kunlar<input name="days" value="{{ g.days or '' }}" placeholder="Du, Chor, Ju"></label>
+<label>Vaqt<input name="time" value="{{ g.time or '' }}" placeholder="18:00–20:00"></label></div>
+<div class="two"><label>Xona<input name="room" value="{{ g.room or '' }}"></label>
+<label>Oylik narx (soʻm)<input name="price" id="price_inp" inputmode="numeric" value="{{ g.price or '' }}"></label></div>
+<div class="two"><label>Boshlanish sanasi<input name="start_date" type="date" value="{{ g.start_date or '' }}"></label>
+<label>Holat<select name="status"><option value="active">Faol</option><option value="finished" {{ 'selected' if g.status == 'finished' }}>Tugagan</option></select></label></div>
+<div class="actions"><button class="btn">Saqlash</button><a class="btn ghost" href="/admin/guruhlar">Bekor qilish</a></div>
+</form>
+{% if g.id %}<form method="post" action="/admin/guruhlar/{{ g.id }}/ochirish" data-confirm="Guruh va uning davomat, baho maʼlumotlari oʻchiriladi. Davom etilsinmi?">{% include "admin/_csrf.html" %}<button class="btn ghost sm danger">Guruhni oʻchirish</button></form>{% endif %}
+{% endblock %}
