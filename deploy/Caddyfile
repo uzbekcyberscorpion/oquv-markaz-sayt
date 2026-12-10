@@ -1,0 +1,14 @@
+# DOMAIN .env da: masalan "markaz.uz, www.markaz.uz". Domen bo'lsa HTTPS sertifikat avtomatik olinadi.
+# Domen hali yo'q bo'lsa DOMAIN=:80 (sayt server IP manzili orqali http da ochiladi).
+{$DOMAIN} {
+	encode gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	@static path *.css *.js
+	header @static Cache-Control "public, max-age=3600"
+	reverse_proxy app:8000
+}

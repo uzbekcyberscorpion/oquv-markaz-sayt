@@ -89,6 +89,16 @@ def lead():
     return jsonify(ok=True)
 
 
+@bp.get("/health")
+def health():
+    """Server monitoringi uchun: sayt va baza ishlayaptimi."""
+    try:
+        db.scalar("SELECT 1 AS ok")
+    except Exception:
+        return jsonify(ok=False), 503
+    return jsonify(ok=True)
+
+
 # ---------- SEO ----------
 def _base():
     return current_app.config["SITE_URL"] or request.url_root.rstrip("/")

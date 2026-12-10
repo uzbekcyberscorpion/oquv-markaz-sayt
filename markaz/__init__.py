@@ -3,6 +3,7 @@ import secrets
 
 from dotenv import load_dotenv
 from flask import Flask, abort, request, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 
 from . import db, services
@@ -29,6 +30,9 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
+
+    if os.environ.get("BEHIND_PROXY") == "1":  # Caddy/Nginx ortida: haqiqiy IP va https ni bilish uchun
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     app.teardown_appcontext(db.close_db)
 
