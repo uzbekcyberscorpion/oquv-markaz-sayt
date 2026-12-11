@@ -38,7 +38,7 @@ def q(app, sql, params=()):
 
 def test_public_pages(client):
     for url in ["/", "/kurslar", "/kurslar/ingliz-tili", "/ustozlar", "/natijalar", "/yangiliklar",
-                "/aloqa", "/sitemap.xml", "/robots.txt", "/kabinet/kirish", "/admin/login"]:
+                "/aloqa", "/maxfiylik", "/sitemap.xml", "/robots.txt", "/kabinet/kirish", "/admin/login"]:
         assert client.get(url).status_code == 200, url
     assert client.get("/kurslar/yoq").status_code == 404
     assert "Ingliz tili" in client.get("/").get_data(as_text=True)
@@ -46,8 +46,10 @@ def test_public_pages(client):
 
 def test_lead_form(app, client):
     assert client.post("/api/lead", json={"name": "A", "phone": "1"}).status_code == 400
-    assert client.post("/api/lead", json={"name": "Ali", "phone": "+998 90 123 45 67", "course": "IELTS"}).json["ok"]
-    client.post("/api/lead", json={"name": "Bot", "phone": "+998901234567", "website": "spam"})
+    assert client.post("/api/lead", json={"name": "Ali", "phone": "+998901234567"}).status_code == 400  # rozilik yo'q
+    assert client.post("/api/lead", json={"name": "Ali", "phone": "+998 90 123 45 67", "course": "IELTS",
+                                          "consent": "1"}).json["ok"]
+    client.post("/api/lead", json={"name": "Bot", "phone": "+998901234567", "website": "spam", "consent": "1"})
     rows = q(app, "SELECT * FROM leads")
     assert [r["name"] for r in rows] == ["Ali"]
 
@@ -64,7 +66,8 @@ def test_full_flow(app, client):
     assert client.get("/admin").status_code == 200
 
     # Ariza -> o'quvchi
-    client.post("/api/lead", json={"name": "Vali Valiyev", "phone": "+998 90 111 22 33", "course": "Ingliz tili"})
+    client.post("/api/lead", json={"name": "Vali Valiyev", "phone": "+998 90 111 22 33", "course": "Ingliz tili",
+                                   "consent": "1"})
     lead_id = q(app, "SELECT id FROM leads")[0]["id"]
     group_id = q(app, "SELECT id, price FROM class_groups ORDER BY id")[0]["id"]
     r = post(client, f"/admin/arizalar/{lead_id}/oquvchi", {"group_id": group_id}, page="/admin/arizalar")
@@ -152,3 +155,79 @@ def test_months_between():
     assert services.months_between("2025-12-01", "2026-01") == 2
     assert services.months_between("2026-05-01", "2026-03") == 0
     assert services.monthly_fee(300000, 10) == 270000
+
+
+# ---------- Rus tili, SEO, rozilik ----------
+def test_russian_site(app, client):
+    for url in ["/ru/", "/ru/kurslar", "/ru/kurslar/ingliz-tili", "/ru/ustozlar", "/ru/natijalar",
+                "/ru/yangiliklar", "/ru/aloqa", "/ru/maxfiylik"]:
+        assert client.get(url).status_code == 200, url
+    html = client.get("/ru/").get_data(as_text=True)
+    assert 'lang="ru"' in html and "Английский язык" in html and "Частые вопросы" in html
+    assert "сум" in html and 'hreflang="uz"' in html and 'href="/"' in html  # til almashtirgich
+    assert "Пн, Ср, Пт" in client.get("/ru/kurslar").get_data(as_text=True)
+    uz = client.get("/").get_data(as_text=True)
+    assert 'lang="uz"' in uz and 'href="/ru/"' in uz
+    assert client.get("/ru/robots.txt").status_code == 404
+    assert "/ru/kurslar" in client.get("/sitemap.xml").get_data(as_text=True)
+
+    client.post("/ru/api/lead", json={"name": "Иван", "phone": "+998901234567", "consent": "1"})
+    assert q(app, "SELECT note FROM leads")[0]["note"] == "Sayt: rus tilida"
+
+
+def test_all_template_strings_translated():
+    import glob
+    from markaz.i18n_ru import RU
+    missing = set()
+    for f in glob.glob("templates/public/*.html"):
+        for m in re.finditer(r"""_\(\s*(["'])(.*?)\1\s*\)""", open(f).read()):
+            if m.group(2) not in RU:
+                missing.add(m.group(2))
+    assert not missing, missing
+
+
+def test_russian_fallback_and_admin_edit(app, client):
+    login_admin(client)
+    page = "/admin/kontent/kurslar/yangi"
+    post(client, page, {"title": "Koreys tili", "short": "Hangul va suhbat", "price": "400000", "active": "1"}, page=page)
+    assert "Koreys tili" in client.get("/ru/kurslar").get_data(as_text=True)  # ruschasi yo'q -> o'zbekchasi
+    cid = q(app, "SELECT id FROM courses WHERE title='Koreys tili'")[0]["id"]
+    edit = f"/admin/kontent/kurslar/{cid}"
+    post(client, edit, {"title": "Koreys tili", "short": "Hangul", "price": "400000", "active": "1",
+                        "title_ru": "Корейский язык"}, page=edit)
+    assert "Корейский язык" in client.get("/ru/kurslar").get_data(as_text=True)
+
+
+def test_seo_settings(client):
+    login_admin(client)
+    post(client, "/admin/sozlamalar", {
+        "google_verification": '<meta name="google-site-verification" content="abcDEF123_xyz-987" />',
+        "yandex_verification": "1a2b3c4d5e6f7a8b",
+        "yandex_metrika": "ym(98765432, 'init', {})",
+        "google_analytics": "g-ab12cd34ef",
+    })
+    html = client.get("/").get_data(as_text=True)
+    assert 'content="abcDEF123_xyz-987"' in html and 'content="1a2b3c4d5e6f7a8b"' in html
+    assert "ym(98765432" in html and "G-AB12CD34EF" in html
+    assert "ym(98765432" not in client.get("/admin").get_data(as_text=True)  # adminda statistika yo'q
+
+    post(client, "/admin/sozlamalar", {"yandex_metrika": "<script>alert(1)</script>"})
+    assert "alert(1)" not in client.get("/").get_data(as_text=True)
+
+
+def test_migration_adds_columns(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path)  # eski versiyadagi jadval: _ru ustunlarsiz
+    conn.execute("""CREATE TABLE courses (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE,
+        title TEXT NOT NULL, short TEXT DEFAULT '', description TEXT DEFAULT '', features TEXT DEFAULT '',
+        duration TEXT DEFAULT '', level TEXT DEFAULT '', price INTEGER NOT NULL DEFAULT 0,
+        active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0)""")
+    conn.execute("INSERT INTO courses (slug, title, short) VALUES ('ingliz-tili', 'Ingliz tili', "
+                 "'Noldan B2 darajagacha: gapirish, tinglash, grammatika.')")
+    conn.commit()
+    conn.close()
+    app = create_app({"TESTING": True, "DB_PATH": str(path), "ADMIN_PASSWORD": "x" * 8, "SECRET_KEY": "t",
+                      "DATABASE_URL": ""})
+    rows = q(app, "SELECT title_ru FROM courses")
+    assert rows[0]["title_ru"] == "Английский язык"

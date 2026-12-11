@@ -9,7 +9,10 @@ Flask asosidagi toʻliq tizim: ochiq sayt, admin panel (CRM), ustoz paneli va o�
 - Kurslar roʻyxati va har bir kurs sahifasi (`/kurslar/<slug>`), dars jadvali
 - Ustozlar, natijalar va fikrlar, yangiliklar va eʼlonlar
 - Aloqa: ariza formasi (spam himoyasi bilan), xarita, ijtimoiy tarmoqlar
-- SEO: `sitemap.xml`, `robots.txt`, meta va OpenGraph teglari
+- **Ikki til:** oʻzbekcha (`/`) va ruscha (`/ru/`). Ruscha matnlar admin panelda kiritiladi, boʻsh boʻlsa oʻzbekchasi koʻrsatiladi
+- Maxfiylik siyosati sahifasi va ariza formasida shaxsiy maʼlumotlarga rozilik belgisi
+- SEO: `sitemap.xml` (hreflang bilan), `robots.txt`, meta, OpenGraph, schema.org (markaz, kurslar, FAQ)
+- Google Search Console, Yandex Webmaster, Yandex Metrika va Google Analytics admin paneldan ulanadi. Qoʻllanma: [SEO.md](SEO.md)
 
 **Admin panel (`/admin`)**
 - Bosh panel: yangi arizalar, faol oʻquvchilar, oylik tushum, umumiy qarz, tushum grafigi

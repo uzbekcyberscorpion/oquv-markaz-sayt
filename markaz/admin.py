@@ -1,6 +1,7 @@
 """Admin panel (CRM): arizalar, o'quvchilar, guruhlar, davomat, baholar, to'lovlar, kontent."""
 import csv
 import io
+import re
 
 from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
@@ -496,26 +497,35 @@ CONTENT = {
                            ("features", "Afzalliklar (har biri yangi qatorda)", "textarea"),
                            ("duration", "Davomiyligi", "text"), ("level", "Daraja", "text"),
                            ("price", "Oylik narx (soʻm)", "int"), ("sort", "Tartib raqami", "int"),
-                           ("active", "Saytda koʻrsatish", "bool")]},
+                           ("active", "Saytda koʻrsatish", "bool"),
+                           ("title_ru", "🇷🇺 Nomi (rus tilida)", "text"), ("short_ru", "🇷🇺 Qisqa tavsif", "text"),
+                           ("description_ru", "🇷🇺 Batafsil tavsif", "textarea"),
+                           ("features_ru", "🇷🇺 Afzalliklar (har biri yangi qatorda)", "textarea"),
+                           ("duration_ru", "🇷🇺 Davomiyligi", "text"), ("level_ru", "🇷🇺 Daraja", "text")]},
     "ustozlar": {"table": "teachers", "title": "Ustozlar", "one": "ustoz", "order": "sort, id",
                  "list": ["name", "subject", "experience", "active"],
                  "fields": [("name", "Ismi", "text"), ("subject", "Fani", "text"),
                             ("experience", "Tajribasi", "text"), ("bio", "Qisqacha maʼlumot", "textarea"),
                             ("photo_url", "Rasm havolasi (URL)", "url"), ("phone", "Telefon (saytda chiqmaydi)", "text"),
-                            ("sort", "Tartib raqami", "int"), ("active", "Saytda koʻrsatish", "bool")]},
+                            ("sort", "Tartib raqami", "int"), ("active", "Saytda koʻrsatish", "bool"),
+                            ("subject_ru", "🇷🇺 Fani (rus tilida)", "text"), ("experience_ru", "🇷🇺 Tajribasi", "text"),
+                            ("bio_ru", "🇷🇺 Qisqacha maʼlumot", "textarea")]},
     "fikrlar": {"table": "testimonials", "title": "Natijalar va fikrlar", "one": "fikr", "order": "sort, id",
                 "list": ["name", "result", "active"],
                 "fields": [("name", "Oʻquvchi ismi", "text"), ("result", "Natija (masalan IELTS 7.0)", "text"),
                            ("text", "Fikri", "textarea"), ("sort", "Tartib raqami", "int"),
-                           ("active", "Saytda koʻrsatish", "bool")]},
+                           ("active", "Saytda koʻrsatish", "bool"),
+                           ("result_ru", "🇷🇺 Natija (rus tilida)", "text"), ("text_ru", "🇷🇺 Fikri", "textarea")]},
     "savollar": {"table": "faqs", "title": "Koʻp beriladigan savollar", "one": "savol", "order": "sort, id",
                  "list": ["question"],
                  "fields": [("question", "Savol", "text"), ("answer", "Javob", "textarea"),
-                            ("sort", "Tartib raqami", "int")]},
+                            ("sort", "Tartib raqami", "int"),
+                            ("question_ru", "🇷🇺 Savol (rus tilida)", "text"), ("answer_ru", "🇷🇺 Javob", "textarea")]},
     "yangiliklar": {"table": "news", "title": "Yangiliklar va eʼlonlar", "one": "yangilik", "order": "id DESC",
                     "slug": "title", "list": ["title", "created_at", "published"],
                     "fields": [("title", "Sarlavha", "text"), ("body", "Matn", "textarea"),
-                               ("published", "Eʼlon qilingan", "bool")]},
+                               ("published", "Eʼlon qilingan", "bool"),
+                               ("title_ru", "🇷🇺 Sarlavha (rus tilida)", "text"), ("body_ru", "🇷🇺 Matn", "textarea")]},
 }
 LABELS = {"title": "Nomi", "duration": "Davomiyligi", "price": "Narx", "active": "Saytda", "name": "Ism",
           "subject": "Fan", "experience": "Tajriba", "result": "Natija", "question": "Savol",
@@ -594,7 +604,35 @@ SETTINGS_FIELDS = [
     ("address", "Manzil"), ("phone", "Telefon"), ("telegram", "Telegram (@ belgisisiz)"),
     ("instagram", "Instagram (@ belgisisiz)"), ("work_hours", "Ish vaqti"),
     ("map_embed", "Google/Yandex xarita havolasi (iframe src)"),
+    ("hero_title_ru", "🇷🇺 Bosh sahifa sarlavhasi (rus tilida)"), ("hero_text_ru", "🇷🇺 Bosh sahifa matni"),
+    ("stat_years_ru", "🇷🇺 Raqam: tajriba (masalan, 5 лет)"), ("address_ru", "🇷🇺 Manzil"), ("work_hours_ru", "🇷🇺 Ish vaqti"),
+    ("google_verification", "Google Search Console tasdiqlash kodi"),
+    ("yandex_verification", "Yandex Webmaster tasdiqlash kodi"),
+    ("yandex_metrika", "Yandex Metrika hisoblagich raqami"),
+    ("google_analytics", "Google Analytics ID (G-XXXXXXX)"),
 ]
+
+# Saytga skript sifatida qo'yiladigan sozlamalar faqat xavfsiz formatda qabul qilinadi
+SETTINGS_FORMATS = {
+    "google_verification": r"[A-Za-z0-9_-]{10,100}",
+    "yandex_verification": r"[A-Za-z0-9]{8,64}",
+    "yandex_metrika": r"[0-9]{5,12}",
+    "google_analytics": r"G-[A-Z0-9]{4,20}",
+}
+
+
+def _clean_code(key, value):
+    """Foydalanuvchi butun meta-teg yoki kodni joylasa ham, faqat qiymatini ajratib oladi."""
+    m = re.search(r'content="([^"]+)"', value)
+    if m:
+        value = m.group(1)
+    if key == "yandex_metrika":
+        m = re.search(r"ym\((\d+)", value) or re.search(r"(\d{5,12})", value)
+        value = m.group(1) if m else value
+    if key == "google_analytics":
+        m = re.search(r"G-[A-Z0-9]+", value.upper())
+        value = m.group(0) if m else value
+    return value.strip()
 
 
 @bp.route("/sozlamalar", methods=["GET", "POST"])
@@ -605,6 +643,11 @@ def settings(user):
             value = form(key)[:1000]
             if key == "map_embed" and value and not value.startswith("https://"):
                 value = ""
+            if key in SETTINGS_FORMATS and value:
+                value = _clean_code(key, value)
+                if not re.fullmatch(SETTINGS_FORMATS[key], value):
+                    flash(f"«{dict(SETTINGS_FIELDS)[key]}» notoʻgʻri formatda, saqlanmadi", "error")
+                    continue
             services.save_setting(key, value.lstrip("@") if key in ("telegram", "instagram") else value)
         flash("Sozlamalar saqlandi", "ok")
         return redirect(url_for("admin.settings"))

@@ -1,0 +1,49 @@
+{% extends "public/base.html" %}
+{% block title %}{{ _("Maxfiylik siyosati") }}{% endblock %}
+{% block description %}{{ _("Shaxsiy maʼlumotlarni qayta ishlash va himoya qilish tartibi.") }}{% endblock %}
+{% block content %}
+<article class="wrap narrow page-head legal"><div class="crumbs"><a href="{{ L }}/">{{ _("Bosh sahifa") }}</a> / {{ _("Maxfiylik siyosati") }}</div>
+<h1>{{ _("Maxfiylik siyosati") }}</h1>
+{% if lang == "ru" %}
+<p class="sub">Настоящая политика описывает, как {{ site.center_name }} (далее — «Центр») собирает, использует и защищает персональные данные в соответствии с Законом Республики Узбекистан «О персональных данных».</p>
+<h2>1. Какие данные мы собираем</h2>
+<ul><li>Имя и номер телефона, которые вы указываете в заявке на сайте.</li>
+<li>Интересующий вас курс.</li>
+<li>Для учеников центра: Ф.И.О., номера телефонов ученика и родителей, дата рождения, сведения о посещаемости, оценках и оплатах.</li>
+<li>Обезличенная статистика посещений сайта (Яндекс Метрика, Google Analytics), если она подключена.</li></ul>
+<h2>2. Для чего мы их используем</h2>
+<ul><li>Чтобы связаться с вами по заявке и записать на пробный урок.</li>
+<li>Для организации обучения: расписание, посещаемость, оценки, учёт оплат, личный кабинет.</li>
+<li>Для улучшения работы сайта.</li></ul>
+<p>Мы не продаём и не передаём ваши данные третьим лицам, кроме случаев, предусмотренных законодательством Республики Узбекистан.</p>
+<h2>3. Хранение и защита</h2>
+<p>Данные хранятся на защищённом сервере, доступ к ним имеют только уполномоченные сотрудники Центра. Пароли хранятся в зашифрованном виде.</p>
+<h2>4. Ваши права</h2>
+<p>Вы можете в любой момент запросить сведения о ваших данных, их исправление или удаление, а также отозвать согласие на обработку, обратившись по телефону {{ site.phone }}{% if site.telegram %} или в Telegram @{{ site.telegram }}{% endif %}.</p>
+<h2>5. Согласие</h2>
+<p>Отправляя заявку на сайте, вы даёте согласие на обработку указанных персональных данных в целях, описанных выше.</p>
+<h2>6. Контакты</h2>
+<p>{{ site.center_name }}, {{ site|tr('address') }}, {{ site.phone }}.</p>
+{% else %}
+<p class="sub">Ushbu siyosat {{ site.center_name }} (bundan keyin — «Markaz») shaxsiy maʼlumotlarni qanday yigʻishi, ishlatishi va himoya qilishini Oʻzbekiston Respublikasining «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonuniga muvofiq tushuntiradi.</p>
+<h2>1. Qanday maʼlumotlarni yigʻamiz</h2>
+<ul><li>Saytdagi arizada koʻrsatgan ismingiz va telefon raqamingiz.</li>
+<li>Sizni qiziqtirgan kurs.</li>
+<li>Markaz oʻquvchilari uchun: F.I.Sh., oʻquvchi va ota-ona telefon raqamlari, tugʻilgan sana, davomat, baholar va toʻlovlar haqidagi maʼlumotlar.</li>
+<li>Saytga tashriflar boʻyicha shaxssiz statistika (Yandex Metrika, Google Analytics), agar ulangan boʻlsa.</li></ul>
+<h2>2. Ulardan nima uchun foydalanamiz</h2>
+<ul><li>Arizangiz boʻyicha siz bilan bogʻlanish va sinov darsiga yozish uchun.</li>
+<li>Oʻqishni tashkil qilish uchun: jadval, davomat, baholar, toʻlovlar hisobi, shaxsiy kabinet.</li>
+<li>Sayt ishini yaxshilash uchun.</li></ul>
+<p>Maʼlumotlaringizni sotmaymiz va uchinchi shaxslarga bermaymiz, Oʻzbekiston Respublikasi qonunchiligida nazarda tutilgan hollar bundan mustasno.</p>
+<h2>3. Saqlash va himoya</h2>
+<p>Maʼlumotlar himoyalangan serverda saqlanadi, ularga faqat Markazning vakolatli xodimlari kira oladi. Parollar shifrlangan holda saqlanadi.</p>
+<h2>4. Sizning huquqlaringiz</h2>
+<p>Istalgan vaqtda maʼlumotlaringiz haqida maʼlumot olish, ularni tuzatish yoki oʻchirishni soʻrash, shuningdek, qayta ishlashga roziligingizni qaytarib olishingiz mumkin. Buning uchun {{ site.phone }}{% if site.telegram %} yoki Telegram @{{ site.telegram }}{% endif %} orqali murojaat qiling.</p>
+<h2>5. Rozilik</h2>
+<p>Saytda ariza yuborish orqali siz koʻrsatilgan shaxsiy maʼlumotlaringizni yuqoridagi maqsadlarda qayta ishlashga rozilik berasiz.</p>
+<h2>6. Aloqa</h2>
+<p>{{ site.center_name }}, {{ site|tr('address') }}, {{ site.phone }}.</p>
+{% endif %}
+</article>
+{% endblock %}

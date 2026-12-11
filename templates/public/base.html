@@ -1,20 +1,29 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ lang }}">
 <head>
 <script>document.documentElement.classList.add("js")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block title %}{% endblock %} — {{ site.center_name }}</title>
-<meta name="description" content="{% block description %}{{ site.hero_text }}{% endblock %}">
-{% set canonical = (config.SITE_URL or request.url_root.rstrip('/')) ~ request.path %}
+<meta name="description" content="{% block description %}{{ site|tr('hero_text') }}{% endblock %}">
+{% set base_url = config.SITE_URL or request.url_root.rstrip('/') %}
+{% set canonical = base_url ~ request.path %}
+{% set public_page = page is defined %}
 <link rel="canonical" href="{{ canonical }}">
+{% if public_page %}
+<link rel="alternate" hreflang="uz" href="{{ base_url }}{{ alt_paths.uz }}">
+<link rel="alternate" hreflang="ru" href="{{ base_url }}{{ alt_paths.ru }}">
+<link rel="alternate" hreflang="x-default" href="{{ base_url }}{{ alt_paths.uz }}">
+{% endif %}
 <meta property="og:site_name" content="{{ site.center_name }}">
 <meta property="og:title" content="{{ self.title() }} — {{ site.center_name }}">
 <meta property="og:description" content="{{ self.description() }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ canonical }}">
-<meta property="og:locale" content="uz_UZ">
+<meta property="og:locale" content="{{ 'ru_RU' if lang == 'ru' else 'uz_UZ' }}">
 <meta name="theme-color" content="#3b5bfd">
+{% if site.google_verification %}<meta name="google-site-verification" content="{{ site.google_verification }}">{% endif %}
+{% if site.yandex_verification %}<meta name="yandex-verification" content="{{ site.yandex_verification }}">{% endif %}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,39 +33,48 @@
   "@context": "https://schema.org",
   "@type": "EducationalOrganization",
   "name": site.center_name,
-  "url": config.SITE_URL or request.url_root.rstrip('/'),
+  "url": base_url ~ L ~ "/",
   "telephone": site.phone,
-  "address": {"@type": "PostalAddress", "streetAddress": site.address, "addressCountry": "UZ"},
+  "address": {"@type": "PostalAddress", "streetAddress": site|tr('address'), "addressCountry": "UZ"},
   "sameAs": ([("https://t.me/" ~ site.telegram)] if site.telegram else []) + ([("https://instagram.com/" ~ site.instagram)] if site.instagram else [])
 }|tojson }}</script>
+{% if public_page and site.google_analytics %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","{{ site.google_analytics }}");</script>
+{% endif %}
+{% if public_page and site.yandex_metrika %}
+<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym({{ site.yandex_metrika }},"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/{{ site.yandex_metrika }}" style="position:absolute;left:-9999px" alt=""></div></noscript>
+{% endif %}
 {% block head %}{% endblock %}
 </head>
-<body class="{% block body_class %}has-bar{% endblock %}">
-<a class="skip" href="#main">Asosiy qismga oʻtish</a>
+<body class="{% block body_class %}has-bar{% endblock %}"{% if site.yandex_metrika %} data-ym="{{ site.yandex_metrika }}"{% endif %}>
+<a class="skip" href="#main">{{ _("Asosiy qismga oʻtish") }}</a>
 <header class="site-header" id="top"><div class="wrap bar">
-<a class="brand" href="/"><i class="logo">🎓</i>{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
-<nav class="main-nav" id="nav" aria-label="Asosiy menyu">
+<a class="brand" href="{{ L }}/"><i class="logo">🎓</i>{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
+<nav class="main-nav" id="nav" aria-label="{{ _('Asosiy menyu') }}">
 {% for key, href, label in [("home", "/", "Bosh sahifa"), ("kurslar", "/kurslar", "Kurslar"), ("ustozlar", "/ustozlar", "Ustozlar"), ("natijalar", "/natijalar", "Natijalar"), ("yangiliklar", "/yangiliklar", "Yangiliklar"), ("aloqa", "/aloqa", "Aloqa")] %}
-<a class="link{{ ' on' if page == key }}" href="{{ href }}">{{ label }}</a>
+<a class="link{{ ' on' if page == key }}" href="{{ L }}{{ href }}">{{ _(label) }}</a>
 {% endfor %}
-<a class="link" href="/kabinet">👤 Kabinet</a>
+<a class="link kab" href="/kabinet" title="{{ _('Oʻquvchi kabineti') }}">👤<span> {{ _("Kabinet") }}</span></a>
 </nav>
 <div class="header-actions">
 <a class="header-phone" href="tel:{{ site.phone|replace(' ', '') }}">📞 {{ site.phone }}</a>
-<a class="btn sm" href="/aloqa#ariza">Bepul darsga yozilish</a>
-<button class="burger" type="button" aria-label="Menyu" aria-controls="nav" aria-expanded="false"><span></span></button>
+{% if public_page %}<a class="lang-switch" href="{{ alt_paths.ru if lang == 'uz' else alt_paths.uz }}" hreflang="{{ 'ru' if lang == 'uz' else 'uz' }}" title="{{ 'Русский' if lang == 'uz' else 'Oʻzbekcha' }}">{{ "RU" if lang == "uz" else "UZ" }}</a>{% endif %}
+<a class="btn sm" href="{{ L }}/aloqa#ariza">{{ _("Bepul darsga yozilish") }}</a>
+<button class="burger" type="button" aria-label="{{ _('Menyu') }}" aria-controls="nav" aria-expanded="false"><span></span></button>
 </div>
 </div></header>
 <main id="main">{% block content %}{% endblock %}</main>
 <footer class="site-footer"><div class="wrap foot">
-<div><a class="brand" href="/"><i class="logo">🎓</i>{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
-<p style="margin-top:14px">{{ site.hero_text }}</p>
-<div class="socials">{% if site.telegram %}<a href="https://t.me/{{ site.telegram }}" rel="noopener" aria-label="Telegram">✈️</a>{% endif %}{% if site.instagram %}<a href="https://instagram.com/{{ site.instagram }}" rel="noopener" aria-label="Instagram">📷</a>{% endif %}<a href="tel:{{ site.phone|replace(' ', '') }}" aria-label="Qoʻngʻiroq">📞</a></div></div>
-<div><h4>Markaz</h4><ul><li><a href="/kurslar">Kurslar</a></li><li><a href="/ustozlar">Ustozlar</a></li><li><a href="/natijalar">Natijalar</a></li><li><a href="/yangiliklar">Yangiliklar</a></li></ul></div>
-<div><h4>Aloqa</h4><p>📍 {{ site.address }}</p><p>📞 <a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></p><p>🕘 {{ site.work_hours }}</p></div>
-<div><h4>Kirish</h4><ul><li><a href="/kabinet">Oʻquvchi kabineti</a></li><li><a href="/admin/login">Xodimlar uchun</a></li><li><a href="/aloqa#ariza">Ariza qoldirish</a></li></ul></div>
-</div><div class="wrap copy">© <span id="y"></span> {{ site.center_name }}. Barcha huquqlar himoyalangan.</div></footer>
-<div class="mobile-bar"><a class="btn ghost" href="tel:{{ site.phone|replace(' ', '') }}">📞 Qoʻngʻiroq</a><a class="btn" href="/aloqa#ariza">Bepul darsga yozilish</a></div>
+<div><a class="brand" href="{{ L }}/"><i class="logo">🎓</i>{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
+<p style="margin-top:14px">{{ site|tr('hero_text') }}</p>
+<div class="socials">{% if site.telegram %}<a href="https://t.me/{{ site.telegram }}" rel="noopener" aria-label="Telegram">✈️</a>{% endif %}{% if site.instagram %}<a href="https://instagram.com/{{ site.instagram }}" rel="noopener" aria-label="Instagram">📷</a>{% endif %}<a href="tel:{{ site.phone|replace(' ', '') }}" aria-label="{{ _('Qoʻngʻiroq') }}">📞</a></div></div>
+<div><h4>{{ _("Markaz") }}</h4><ul><li><a href="{{ L }}/kurslar">{{ _("Kurslar") }}</a></li><li><a href="{{ L }}/ustozlar">{{ _("Ustozlar") }}</a></li><li><a href="{{ L }}/natijalar">{{ _("Natijalar") }}</a></li><li><a href="{{ L }}/yangiliklar">{{ _("Yangiliklar") }}</a></li></ul></div>
+<div><h4>{{ _("Aloqa") }}</h4><p>📍 {{ site|tr('address') }}</p><p>📞 <a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></p><p>🕘 {{ site|tr('work_hours') }}</p></div>
+<div><h4>{{ _("Kirish") }}</h4><ul><li><a href="/kabinet">{{ _("Oʻquvchi kabineti") }}</a></li><li><a href="/admin/login">{{ _("Xodimlar uchun") }}</a></li><li><a href="{{ L }}/aloqa#ariza">{{ _("Ariza qoldirish") }}</a></li><li><a href="{{ L }}/maxfiylik">{{ _("Maxfiylik siyosati") }}</a></li></ul></div>
+</div><div class="wrap copy">© <span id="y"></span> {{ site.center_name }}. {{ _("Barcha huquqlar himoyalangan.") }}</div></footer>
+<div class="mobile-bar"><a class="btn ghost" href="tel:{{ site.phone|replace(' ', '') }}">📞 {{ _("Qoʻngʻiroq") }}</a><a class="btn" href="{{ L }}/aloqa#ariza">{{ _("Bepul darsga yozilish") }}</a></div>
 <script src="/app.js"></script>
 </body>
 </html>

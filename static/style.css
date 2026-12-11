@@ -264,7 +264,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 @media(max-width:1020px){
   .foot{grid-template-columns:1fr 1fr}
 }
-@media(max-width:1100px){
+@media(max-width:1240px){
   .hero-grid{grid-template-columns:1fr;gap:36px}
   .burger{display:grid}
   .main-nav{position:fixed;inset:72px 0 auto;flex-direction:column;align-items:stretch;gap:2px;background:var(--bg);padding:12px 20px 20px;border-bottom:1px solid var(--border);box-shadow:var(--shadow);transform:translateY(-8px);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;max-height:calc(100vh - 72px);overflow:auto}
@@ -285,3 +285,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
   .mobile-bar .btn{padding:13px 10px}
   body.has-bar{padding-bottom:78px}
 }
+
+/* Kompyuterda "Kabinet" faqat ikonka, mobil menyuda matni bilan */
+@media(min-width:1241px){.main-nav a.kab span{display:none}}
+@media(min-width:1241px) and (max-width:1340px){.main-nav a.link{padding:8px 9px;font-size:.92rem}.bar{gap:14px}}
+
+/* Rozilik belgisi, til almashtirgich, huquqiy sahifa */
+label.consent{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;font-size:.85rem;color:var(--muted);cursor:pointer}
+label.consent input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--accent);padding:0}
+label.consent a{color:var(--accent)}
+.lang-switch{display:inline-grid;place-items:center;min-width:44px;height:40px;padding:0 10px;border-radius:12px;border:1.5px solid var(--border);font-weight:800;font-size:.85rem;text-decoration:none;color:var(--text);transition:border-color .15s,color .15s}
+.lang-switch:hover{border-color:var(--accent);color:var(--accent)}
+.legal h2{font-size:1.25rem;margin:28px 0 8px}
+.legal ul{padding-left:20px;color:var(--text)}
+.legal li{margin-bottom:6px}
+.btn.block{white-space:normal;text-align:center}
+.apply>*,.hero-grid>*{min-width:0}

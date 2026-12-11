@@ -142,6 +142,25 @@ CREATE TABLE IF NOT EXISTS news (
 """
 
 
+# Mavjud bazalarga keyin qo'shilgan ustunlar (ALTER TABLE migratsiyasi).
+# Rus tilidagi matnlar: bo'sh bo'lsa saytda o'zbekchasi ko'rsatiladi.
+NEW_COLUMNS = {
+    "courses": ["title_ru", "short_ru", "description_ru", "features_ru", "duration_ru", "level_ru"],
+    "teachers": ["subject_ru", "experience_ru", "bio_ru"],
+    "testimonials": ["text_ru", "result_ru"],
+    "faqs": ["question_ru", "answer_ru"],
+    "news": ["title_ru", "body_ru"],
+}
+
+
+def _columns(cur, table):
+    if _pg():
+        cur.execute("SELECT column_name FROM information_schema.columns WHERE table_name=%s", (table,))
+        return {r["column_name"] for r in cur.fetchall()}
+    cur.execute(f"PRAGMA table_info({table})")
+    return {r[1] for r in cur.fetchall()}
+
+
 def init_db():
     pk = "SERIAL PRIMARY KEY" if _pg() else "INTEGER PRIMARY KEY AUTOINCREMENT"
     conn = connect()
@@ -149,6 +168,11 @@ def init_db():
     for stmt in SCHEMA.format(pk=pk).split(";"):
         if stmt.strip():
             cur.execute(stmt)
+    for table, cols in NEW_COLUMNS.items():
+        existing = _columns(cur, table)
+        for col in cols:
+            if col not in existing:
+                cur.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
     conn.commit()
     cur.close()
     conn.close()

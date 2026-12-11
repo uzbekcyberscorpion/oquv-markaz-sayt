@@ -1,8 +1,8 @@
 {% extends "public/base.html" %}
-{% block title %}Ustozlar{% endblock %}
-{% block description %}{{ site.center_name }} ustozlari: tajribali va gʻamxoʻr mutaxassislar.{% endblock %}
+{% block title %}{{ _("Ustozlar") }}{% endblock %}
+{% block description %}{{ _("Tajribali va gʻamxoʻr mutaxassislar.") }}{% endblock %}
 {% block content %}
-<div class="wrap page-head"><div class="crumbs"><a href="/">Bosh sahifa</a> / Ustozlar</div><h1>Ustozlarimiz</h1><p class="sub">Tajribali va gʻamxoʻr mutaxassislar.</p></div>
+<div class="wrap page-head"><div class="crumbs"><a href="{{ L }}/">{{ _("Bosh sahifa") }}</a> / {{ _("Ustozlar") }}</div><h1>{{ _("Ustozlarimiz") }}</h1><p class="sub">{{ _("Tajribali va gʻamxoʻr mutaxassislar.") }}</p></div>
 <section style="padding-top:8px"><div class="wrap"><div class="grid">
 {% for t in teachers %}{% with full=True %}{% include "public/_teacher_card.html" %}{% endwith %}{% endfor %}
 </div></div></section>

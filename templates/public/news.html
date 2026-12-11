@@ -1,10 +1,10 @@
 {% extends "public/base.html" %}
-{% block title %}Yangiliklar va eʼlonlar{% endblock %}
-{% block description %}{{ site.center_name }} yangiliklari: yangi guruhlar, tadbirlar va chegirmalar.{% endblock %}
+{% block title %}{{ _("Yangiliklar va eʼlonlar") }}{% endblock %}
+{% block description %}{{ _("Yangi guruhlar, tadbirlar va chegirmalar.") }}{% endblock %}
 {% block content %}
-<div class="wrap page-head"><div class="crumbs"><a href="/">Bosh sahifa</a> / Yangiliklar</div><h1>Yangiliklar va eʼlonlar</h1><p class="sub">Yangi guruhlar, tadbirlar va chegirmalar.</p></div>
+<div class="wrap page-head"><div class="crumbs"><a href="{{ L }}/">{{ _("Bosh sahifa") }}</a> / {{ _("Yangiliklar") }}</div><h1>{{ _("Yangiliklar va eʼlonlar") }}</h1><p class="sub">{{ _("Yangi guruhlar, tadbirlar va chegirmalar.") }}</p></div>
 <section style="padding-top:8px"><div class="wrap"><div class="grid three">
-{% for n in items %}<a class="card link-card reveal" href="/yangiliklar/{{ n.slug }}"><small>📅 {{ n.created_at[:10] }}</small><h3 style="margin-top:8px">{{ n.title }}</h3><p>{{ n.body|truncate(140) }}</p><span class="more">Oʻqish →</span></a>
-{% else %}<p class="sub">Hozircha yangilik yoʻq.</p>{% endfor %}
+{% for n in items %}<a class="card link-card reveal" href="{{ L }}/yangiliklar/{{ n.slug }}"><small>📅 {{ n.created_at[:10] }}</small><h3 style="margin-top:8px">{{ n|tr('title') }}</h3><p>{{ n|tr('body')|truncate(140) }}</p><span class="more">{{ _("Oʻqish") }} →</span></a>
+{% else %}<p class="sub">{{ _("Hozircha yangilik yoʻq.") }}</p>{% endfor %}
 </div></div></section>
 {% endblock %}

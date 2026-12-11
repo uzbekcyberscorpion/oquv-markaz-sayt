@@ -3,7 +3,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 import requests
-from flask import current_app
+from flask import current_app, g, has_request_context
 
 from . import db
 
@@ -29,6 +29,17 @@ DEFAULT_SETTINGS = {
     "instagram": "",
     "work_hours": "Dushanba–Shanba, 09:00–20:00",
     "map_embed": "",
+    # Rus tilidagi versiya
+    "hero_title_ru": "Знания — первый шаг к будущему",
+    "hero_text_ru": "Курсы английского языка, IELTS, математики и программирования. Небольшие группы, опытные преподаватели и удобное расписание.",
+    "stat_years_ru": "5 лет",
+    "address_ru": "",
+    "work_hours_ru": "Понедельник–Суббота, 09:00–20:00",
+    # Qidiruv tizimlari va statistika
+    "google_verification": "",
+    "yandex_verification": "",
+    "yandex_metrika": "",
+    "google_analytics": "",
 }
 
 
@@ -48,11 +59,16 @@ def this_month():
     return now().strftime("%Y-%m")
 
 
+def lang():
+    return g.get("lang", "uz") if has_request_context() else "uz"
+
+
 def money(value):
+    unit = " сум" if lang() == "ru" else " soʻm"
     try:
-        return f"{int(value or 0):,}".replace(",", " ") + " soʻm"
+        return f"{int(value or 0):,}".replace(",", " ") + unit
     except (TypeError, ValueError):
-        return "0 soʻm"
+        return "0" + unit
 
 
 def slugify(text):
