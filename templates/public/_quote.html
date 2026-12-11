@@ -1,1 +1,1 @@
-<article class="card quote reveal"><div class="stars" aria-label="5 yulduz">★★★★★</div>{% if t.result %}<span class="res">🏆 {{ t.result }}</span>{% endif %}<p>“{{ t.text }}”</p><div class="who"><i>{{ t.name|initials }}</i>{{ t.name }}</div></article>
+<article class="card quote reveal"><div class="stars" aria-label="5/5">★★★★★</div>{% if t|tr('result') %}<span class="res">🏆 {{ t|tr('result') }}</span>{% endif %}<p>“{{ t|tr('text') }}”</p><div class="who"><i>{{ t.name|initials }}</i>{{ t.name }}</div></article>

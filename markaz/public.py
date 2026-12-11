@@ -1,7 +1,8 @@
 """Ochiq sayt sahifalari va ariza API."""
-from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, g, jsonify, render_template, request, url_for
 
 from . import db, services
+from .i18n import gettext as _
 
 bp = Blueprint("public", __name__)
 
@@ -11,7 +12,7 @@ def active_courses():
 
 
 def schedule():
-    return db.all("""SELECT g.*, c.title AS course_title, c.slug AS course_slug, t.name AS teacher_name
+    return db.all("""SELECT g.*, c.title AS course_title, c.title_ru AS course_title_ru, c.slug AS course_slug, t.name AS teacher_name
                      FROM class_groups g LEFT JOIN courses c ON c.id=g.course_id
                      LEFT JOIN teachers t ON t.id=g.teacher_id
                      WHERE g.status='active' ORDER BY c.sort, g.id""")
@@ -85,11 +86,19 @@ def lead():
     phone = str(data.get("phone", "")).strip()[:30]
     course = str(data.get("course", "")).strip()[:100]
     if len(name) < 2 or len(services.digits(phone)) < 9:
-        return jsonify(ok=False, error="Ism va telefon raqamni toʻgʻri kiriting"), 400
+        return jsonify(ok=False, error=_("Ism va telefon raqamni toʻgʻri kiriting")), 400
+    if str(data.get("consent", "")).lower() not in ("1", "true", "on", "yes"):
+        return jsonify(ok=False, error=_("Maʼlumotlarni qayta ishlashga rozilik bering")), 400
+    note = "Sayt: rus tilida" if g.get("lang") == "ru" else ""
     db.insert("leads", {"name": name, "phone": phone, "course": course, "status": "yangi",
-                        "note": "", "created_at": services.now_str()})
-    services.notify(f"🆕 Yangi ariza\n👤 {name}\n📞 {phone}\n📚 {course}")
+                        "note": note, "created_at": services.now_str()})
+    services.notify(f"🆕 Yangi ariza{' (RU)' if note else ''}\n👤 {name}\n📞 {phone}\n📚 {course}")
     return jsonify(ok=True)
+
+
+@bp.get("/maxfiylik")
+def privacy():
+    return render_template("public/privacy.html", page="maxfiylik")
 
 
 @bp.get("/health")
@@ -107,31 +116,45 @@ def _base():
     return current_app.config["SITE_URL"] or request.url_root.rstrip("/")
 
 
+def _only_main_site():
+    if request.blueprint == "public_ru":  # /ru/robots.txt kabi nusxalar kerak emas
+        abort(404)
+
+
 @bp.get("/robots.txt")
 def robots():
+    _only_main_site()
     body = f"User-agent: *\nDisallow: /admin\nDisallow: /kabinet\nSitemap: {_base()}/sitemap.xml\n"
     return Response(body, mimetype="text/plain")
 
 
 @bp.get("/sitemap.xml")
 def sitemap():
-    paths = [url_for(f"public.{p}") for p in ("home", "courses", "teachers", "results", "news_list", "contact")]
+    _only_main_site()
+    paths = [url_for(f"public.{p}") for p in ("home", "courses", "teachers", "results", "news_list", "contact", "privacy")]
     paths += [url_for("public.course", slug=c["slug"]) for c in active_courses()]
     paths += [url_for("public.news_item", slug=n["slug"])
               for n in db.all("SELECT slug FROM news WHERE published=1")]
-    urls = "".join(f"<url><loc>{_base()}{p}</loc></url>" for p in paths)
-    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    base = _base()
+    urls = ""
+    for p in paths:
+        ru = "/ru" + p if p != "/" else "/ru/"
+        alt = (f'<xhtml:link rel="alternate" hreflang="uz" href="{base}{p}"/>'
+               f'<xhtml:link rel="alternate" hreflang="ru" href="{base}{ru}"/>')
+        urls += f"<url><loc>{base}{p}</loc>{alt}</url><url><loc>{base}{ru}</loc>{alt}</url>"
+    xml = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+           f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>')
     return Response(xml, mimetype="application/xml")
 
 
 @bp.app_errorhandler(404)
-def not_found(_):
-    return render_template("public/error.html", code=404, message="Sahifa topilmadi"), 404
+def not_found(e):
+    return render_template("public/error.html", code=404, message=_("Sahifa topilmadi")), 404
 
 
 @bp.app_errorhandler(403)
-def forbidden(_):
-    return render_template("public/error.html", code=403, message="Bu sahifaga ruxsatingiz yoʻq"), 403
+def forbidden(e):
+    return render_template("public/error.html", code=403, message=_("Bu sahifaga ruxsatingiz yoʻq")), 403
 
 
 @bp.app_errorhandler(400)

@@ -1,11 +1,11 @@
 {% extends "public/base.html" %}
-{% block title %}Natijalar va fikrlar{% endblock %}
-{% block description %}{{ site.center_name }} oʻquvchilarining natijalari va fikrlari.{% endblock %}
+{% block title %}{{ _("Natijalar va fikrlar") }}{% endblock %}
+{% block description %}{{ _("Oʻquvchilarimiz erishgan natijalar.") }}{% endblock %}
 {% block content %}
-<div class="wrap page-head"><div class="crumbs"><a href="/">Bosh sahifa</a> / Natijalar</div><h1>Natijalar va fikrlar</h1><p class="sub">Oʻquvchilarimiz erishgan natijalar.</p></div>
+<div class="wrap page-head"><div class="crumbs"><a href="{{ L }}/">{{ _("Bosh sahifa") }}</a> / {{ _("Natijalar") }}</div><h1>{{ _("Natijalar va fikrlar") }}</h1><p class="sub">{{ _("Oʻquvchilarimiz erishgan natijalar.") }}</p></div>
 <section style="padding-top:8px"><div class="wrap"><div class="grid three">
 {% for t in testimonials %}{% include "public/_quote.html" %}
-{% else %}<p class="sub">Tez orada shu yerda natijalar chiqadi.</p>{% endfor %}
+{% else %}<p class="sub">{{ _("Tez orada shu yerda natijalar chiqadi.") }}</p>{% endfor %}
 </div></div></section>
 {% include "public/_cta.html" %}
 {% endblock %}

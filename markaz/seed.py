@@ -61,3 +61,55 @@ def seed_content():
         db.insert("faqs", {"question": q, "answer": a, "sort": i})
     for i, (name, text, result) in enumerate(TESTIMONIALS):
         db.insert("testimonials", {"name": name, "text": text, "result": result, "sort": i})
+
+
+# ---------- Rus tilidagi tarjimalar ----------
+COURSES_RU = {
+    "ingliz-tili": ("Английский язык", "С нуля до уровня B2: разговор, аудирование, грамматика.",
+                    "За время курса вы изучите английский с нуля до уровня B2. Каждое занятие насыщено практикой.",
+                    "3 занятия в неделю\nУровни от A1 до B2\nРазговорный клуб каждую неделю", "6 месяцев", "Начальный"),
+    "ielts-tayyorgarlik": ("Подготовка к IELTS", "Практика по всем разделам и пробные экзамены.",
+                           "Системная подготовка по четырём разделам IELTS и ежемесячные пробные экзамены.",
+                           "Listening, Reading, Writing, Speaking\nПробный экзамен каждый месяц\nРазбор письменных работ",
+                           "3 месяца", "B1+"),
+    "matematika": ("Математика", "Школьная программа и подготовка абитуриентов.",
+                   "Закрепление школьной программы и подготовка к вступительным тестам в вузы.",
+                   "Школьная программа и тесты\n3 занятия в неделю\nЕжемесячные контрольные", "9 месяцев", "Все уровни"),
+    "dasturlash-asoslari": ("Основы программирования", "От основ Python до первого проекта.",
+                            "Изучите основы программирования на Python и создадите свой проект к концу курса.",
+                            "Основы Python\nМини-проект каждый месяц\nДля начинающих с нуля", "4 месяца", "Начальный"),
+}
+TEACHERS_RU = {
+    "Dilnoza A.": ("Преподаватель английского", "Опыт 6 лет"),
+    "Jasur K.": ("Преподаватель IELTS", "Опыт 5 лет"),
+    "Malika R.": ("Преподаватель математики", "Опыт 8 лет"),
+    "Sardor B.": ("Преподаватель программирования", "Опыт 4 года"),
+}
+FAQS_RU = {
+    FAQS[0][0]: ("Пробный урок действительно бесплатный?", "Да. Первый пробный урок бесплатный, после него вы сами решаете, записываться ли в группу."),
+    FAQS[1][0]: ("Сколько человек в группе?", "В группах 8–10 учеников, поэтому каждому уделяется внимание."),
+    FAQS[2][0]: ("Как можно оплатить?", "Наличными, картой, через Click или Payme в начале каждого месяца."),
+    FAQS[3][0]: ("Что будет, если я пропущу урок?", "Преподаватель даст дополнительные материалы, а посещаемость видна в личном кабинете."),
+}
+TESTIMONIALS_RU = {
+    "Aziza": ("Преподаватели очень внимательные, за 4 месяца я перестала бояться говорить.", "IELTS 7.0"),
+    "Bekzod": ("Мой результат по математике заметно вырос, ежемесячные тесты очень помогли.", "DTM 189 баллов"),
+    "Madina": ("После курса программирования я создала свой первый сайт.", "Проект на Python"),
+}
+
+
+def fill_russian():
+    """Namunaviy yozuvlarga ruscha matn qo'shadi (admin o'zgartirmagan va ruschasi bo'sh bo'lsa)."""
+    for slug, title, short, *_ in COURSES:
+        ru = COURSES_RU[slug]
+        db.run("""UPDATE courses SET title_ru=?, short_ru=?, description_ru=?, features_ru=?, duration_ru=?, level_ru=?
+                  WHERE slug=? AND title=? AND short=? AND title_ru=''""", (*ru, slug, title, short))
+    for name, subject, _ in TEACHERS:
+        db.run("UPDATE teachers SET subject_ru=?, experience_ru=? WHERE name=? AND subject=? AND subject_ru=''",
+               (*TEACHERS_RU[name], name, subject))
+    for question, _ in FAQS:
+        db.run("UPDATE faqs SET question_ru=?, answer_ru=? WHERE question=? AND question_ru=''",
+               (*FAQS_RU[question], question))
+    for name, text, _ in TESTIMONIALS:
+        db.run("UPDATE testimonials SET text_ru=?, result_ru=? WHERE name=? AND text=? AND text_ru=''",
+               (*TESTIMONIALS_RU[name], name, text))

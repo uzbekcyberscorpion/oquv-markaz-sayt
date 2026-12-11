@@ -1,8 +1,14 @@
-<form class="lead-form{{ ' plain-form' if plain }}" novalidate>
-<label>Ismingiz<input name="name" type="text" placeholder="Masalan, Dilnoza" autocomplete="name" required></label>
-<label>Telefon raqamingiz<input name="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" inputmode="tel" required></label>
-<label>Qaysi kurs qiziqtiradi?<select name="course">{% for c in courses %}<option{{ ' selected' if c.title == selected }}>{{ c.title }}</option>{% endfor %}<option>Hali bilmayman</option></select></label>
-<label class="hp" aria-hidden="true">Veb-sayt<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
-<button class="btn block lg" type="submit">Bepul sinov darsiga yozilish →</button>
+<form class="lead-form{{ ' plain-form' if plain }}" action="{{ L }}/api/lead" novalidate
+      data-msg-invalid="{{ _('Iltimos, ism va telefon raqamni toʻgʻri kiriting.') }}"
+      data-msg-consent="{{ _('Maʼlumotlarni qayta ishlashga rozilik bering.') }}"
+      data-msg-sending="{{ _('Yuborilmoqda...') }}"
+      data-msg-ok="{{ _('Rahmat, {name}! Tez orada siz bilan bogʻlanamiz.') }}"
+      data-msg-error="{{ _('Xatolik yuz berdi. Iltimos, telefon orqali bogʻlaning.') }}">
+<label>{{ _("Ismingiz") }}<input name="name" type="text" placeholder="{{ _('Masalan, Dilnoza') }}" autocomplete="name" required></label>
+<label>{{ _("Telefon raqamingiz") }}<input name="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" inputmode="tel" required></label>
+<label>{{ _("Qaysi kurs qiziqtiradi?") }}<select name="course">{% for c in courses %}<option value="{{ c.title }}"{{ ' selected' if c.title == selected }}>{{ c|tr('title') }}</option>{% endfor %}<option value="Hali bilmayman">{{ _("Hali bilmayman") }}</option></select></label>
+<label class="hp" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+<label class="consent"><input type="checkbox" name="consent" value="1" required> <span>{{ _("Shaxsiy maʼlumotlarimni qayta ishlashga roziman.") }} <a href="{{ L }}/maxfiylik" target="_blank">{{ _("Maxfiylik siyosati") }}</a></span></label>
+<button class="btn block lg" type="submit">{{ _("Bepul sinov darsiga yozilish") }} →</button>
 <p class="form-msg" role="status" aria-live="polite"></p>
 </form>

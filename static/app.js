@@ -37,36 +37,40 @@
     items.forEach(function (el) { el.classList.add("in"); });
   }
 
-  // Ariza formalari
+  // Ariza formalari (matnlar formaning data-msg-* atributlaridan: o'zbekcha yoki ruscha)
   document.querySelectorAll(".lead-form").forEach(function (form) {
     var msg = form.querySelector(".form-msg");
     var btn = form.querySelector("button[type=submit]");
+    var t = function (key) { return form.getAttribute("data-msg-" + key) || ""; };
     var say = function (text, cls) { msg.textContent = text; msg.className = "form-msg " + (cls || ""); };
+    var field = function (name) { return form.elements[name]; };
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       var data = {
-        name: form.elements["name"].value.trim(),
-        phone: form.elements["phone"].value.trim(),
-        course: form.elements["course"].value,
-        website: form.elements["website"] ? form.elements["website"].value : ""
+        name: field("name").value.trim(),
+        phone: field("phone").value.trim(),
+        course: field("course").value,
+        website: field("website") ? field("website").value : "",
+        consent: field("consent") && field("consent").checked ? "1" : ""
       };
-      if (data.name.length < 2 || data.phone.replace(/\D/g, "").length < 9) {
-        say("Iltimos, ism va telefon raqamni toʻgʻri kiriting.", "err");
-        return;
-      }
+      if (data.name.length < 2 || data.phone.replace(/\D/g, "").length < 9) { say(t("invalid"), "err"); return; }
+      if (!data.consent) { say(t("consent"), "err"); return; }
       btn.disabled = true;
-      say("Yuborilmoqda...");
+      say(t("sending"));
       try {
-        var r = await fetch("/api/lead", {
+        var r = await fetch(form.getAttribute("action") || "/api/lead", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
         });
         if (!r.ok) throw new Error("server");
-        say("✅ Rahmat, " + data.name + "! Tez orada siz bilan bogʻlanamiz.", "ok");
+        say("✅ " + t("ok").replace("{name}", data.name), "ok");
         form.reset();
+        var ym = document.body.getAttribute("data-ym");
+        if (ym && window.ym) window.ym(+ym, "reachGoal", "lead");
+        if (window.gtag) window.gtag("event", "generate_lead");
       } catch (err) {
-        say("Xatolik yuz berdi. Iltimos, telefon orqali bogʻlaning.", "err");
+        say(t("error"), "err");
       } finally {
         btn.disabled = false;
       }

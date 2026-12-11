@@ -1,10 +1,16 @@
 {% extends "admin/base.html" %}
 {% block title %}Sozlamalar{% endblock %}
 {% block content %}
-<div class="top"><h1>Sayt sozlamalari</h1><a class="btn ghost sm" href="/" target="_blank">Saytni ochish ↗</a></div>
+<div class="top"><h1>Sayt sozlamalari</h1><div class="actions"><a class="btn ghost sm" href="/" target="_blank">Saytni ochish ↗</a><a class="btn ghost sm" href="/ru/" target="_blank">🇷🇺 Ruscha sayt ↗</a></div></div>
+{% set sections = {"center_name": "Asosiy maʼlumotlar", "hero_title_ru": "🇷🇺 Rus tilidagi sayt", "google_verification": "Qidiruv tizimlari va statistika"} %}
+{% set help = {
+  "hero_title_ru": "Rus tilidagi maydonlar boʻsh boʻlsa, ruscha saytda oʻzbekchasi koʻrsatiladi. Kurslar, ustozlar va savollarning ruscha matni «Sayt» boʻlimidagi har bir yozuvda kiritiladi.",
+  "google_verification": "Qanday olish: SEO.md qoʻllanmasida. Butun meta-tegni yoki kodni joylashingiz mumkin — qiymati avtomatik ajratib olinadi."
+} %}
 <form class="card-form" method="post">{% include "admin/_csrf.html" %}
 {% for key, label in fields %}
-{% if key in ('hero_text',) %}<label>{{ label }}<textarea name="{{ key }}" rows="3">{{ site[key] }}</textarea></label>
+{% if key in sections %}<h2 style="margin-top:{{ '0' if loop.first else '18px' }}">{{ sections[key] }}</h2>{% if key in help %}<p class="muted" style="margin:0">{{ help[key] }}</p>{% endif %}{% endif %}
+{% if key in ('hero_text', 'hero_text_ru') %}<label>{{ label }}<textarea name="{{ key }}" rows="3">{{ site[key] }}</textarea></label>
 {% else %}<label>{{ label }}<input name="{{ key }}" value="{{ site[key] }}"></label>{% endif %}
 {% endfor %}
 <button class="btn">Saqlash</button></form>

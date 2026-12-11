@@ -2,11 +2,11 @@ import os
 import secrets
 
 from dotenv import load_dotenv
-from flask import Flask, abort, request, session
+from flask import Flask, abort, g, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 
-from . import db, services
+from . import db, i18n, services
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -37,8 +37,12 @@ def create_app(test_config=None):
     app.teardown_appcontext(db.close_db)
 
     @app.before_request
+    def set_lang():
+        g.lang = "ru" if request.path == "/ru" or request.path.startswith("/ru/") else "uz"
+
+    @app.before_request
     def csrf_protect():
-        if request.method == "POST" and not request.path.startswith("/api/"):
+        if request.method == "POST" and not request.path.startswith(("/api/", "/ru/api/")):
             token = session.get("csrf")
             if not token or token != request.form.get("csrf"):
                 abort(400, "Sahifa eskirgan. Qaytadan urinib koʻring.")
@@ -50,12 +54,17 @@ def create_app(test_config=None):
 
     @app.context_processor
     def inject():
+        lang = g.get("lang", "uz")
         return {"csrf_token": csrf_token, "site": services.get_settings(),
-                "LEAD_STATUSES": services.LEAD_STATUSES, "PAY_METHODS": services.PAY_METHODS}
+                "LEAD_STATUSES": services.LEAD_STATUSES, "PAY_METHODS": services.PAY_METHODS,
+                "_": i18n.gettext, "lang": lang, "L": "/ru" if lang == "ru" else "",
+                "alt_paths": i18n.alt_paths(request.path)}
 
     app.jinja_env.filters["money"] = services.money
     app.jinja_env.filters["lines"] = lambda s: [x.strip() for x in (s or "").splitlines() if x.strip()]
     app.jinja_env.filters["course_icon"] = services.course_icon
+    app.jinja_env.filters["tr"] = i18n.tr
+    app.jinja_env.filters["days"] = i18n.days
     app.jinja_env.filters["initials"] = lambda s: "".join(w[0] for w in (s or "?").split()[:2]).upper()
 
     from .public import bp as public_bp
@@ -64,6 +73,7 @@ def create_app(test_config=None):
     from .cabinet import bp as cabinet_bp
     for bp in (public_bp, auth_bp, admin_bp, cabinet_bp):
         app.register_blueprint(bp)
+    app.register_blueprint(public_bp, url_prefix="/ru", name="public_ru")  # rus tilidagi sayt
 
     with app.app_context():
         db.init_db()
@@ -80,6 +90,7 @@ def bootstrap(app):
             db.insert("users", {"username": "admin", "password_hash": generate_password_hash(password),
                                 "role": "admin", "full_name": "Administrator",
                                 "created_at": services.now_str()})
+    from .seed import fill_russian, seed_content
     if not db.scalar("SELECT COUNT(*) AS n FROM courses"):
-        from .seed import seed_content
         seed_content()
+    fill_russian()

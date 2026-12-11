@@ -1,20 +1,20 @@
 {% extends "public/base.html" %}
-{% block title %}Aloqa va bepul sinov darsi{% endblock %}
-{% block description %}{{ site.center_name }} bilan bogʻlaning: {{ site.phone }}, {{ site.address }}. Bepul sinov darsiga yoziling.{% endblock %}
+{% block title %}{{ _("Aloqa va bepul sinov darsi") }}{% endblock %}
+{% block description %}{{ _("Biz bilan bogʻlaning va bepul sinov darsiga yoziling.") }} {{ site.phone }}{% endblock %}
 {% block content %}
-<div class="wrap page-head"><div class="crumbs"><a href="/">Bosh sahifa</a> / Aloqa</div><h1>Aloqa</h1><p class="sub">Savollar boʻlsa, bemalol yozing yoki qoʻngʻiroq qiling.</p></div>
+<div class="wrap page-head"><div class="crumbs"><a href="{{ L }}/">{{ _("Bosh sahifa") }}</a> / {{ _("Aloqa") }}</div><h1>{{ _("Aloqa") }}</h1><p class="sub">{{ _("Savollar boʻlsa, bemalol yozing yoki qoʻngʻiroq qiling.") }}</p></div>
 <section style="padding-top:8px"><div class="wrap apply">
-<div id="ariza" class="card" style="padding:30px"><h2 style="font-size:1.6rem">Bepul sinov darsiga yoziling</h2><p class="sub">Maʼlumotlaringizni qoldiring, tez orada bogʻlanamiz.</p>
+<div id="ariza" class="card" style="padding:30px"><h2 style="font-size:1.6rem">{{ _("Bepul sinov darsiga yoziling") }}</h2><p class="sub">{{ _("Maʼlumotlaringizni qoldiring, tez orada bogʻlanamiz.") }}</p>
 {% with plain=True %}{% include "public/_lead_form.html" %}{% endwith %}</div>
-<div><h2 style="font-size:1.6rem">Bogʻlanish</h2><p class="sub">Biz bilan quyidagi usullarda bogʻlaning.</p>
+<div><h2 style="font-size:1.6rem">{{ _("Bogʻlanish") }}</h2><p class="sub">{{ _("Biz bilan quyidagi usullarda bogʻlaning.") }}</p>
 <div class="contact-list">
-<a class="contact-item" href="tel:{{ site.phone|replace(' ', '') }}"><i>📞</i><div><small>Telefon</small><b>{{ site.phone }}</b></div></a>
+<a class="contact-item" href="tel:{{ site.phone|replace(' ', '') }}"><i>📞</i><div><small>{{ _("Telefon") }}</small><b>{{ site.phone }}</b></div></a>
 {% if site.telegram %}<a class="contact-item" href="https://t.me/{{ site.telegram }}" rel="noopener"><i>✈️</i><div><small>Telegram</small><b>@{{ site.telegram }}</b></div></a>{% endif %}
 {% if site.instagram %}<a class="contact-item" href="https://instagram.com/{{ site.instagram }}" rel="noopener"><i>📷</i><div><small>Instagram</small><b>@{{ site.instagram }}</b></div></a>{% endif %}
-<div class="contact-item"><i>📍</i><div><small>Manzil</small><b>{{ site.address }}</b></div></div>
-<div class="contact-item"><i>🕘</i><div><small>Ish vaqti</small><b>{{ site.work_hours }}</b></div></div>
+<div class="contact-item"><i>📍</i><div><small>{{ _("Manzil") }}</small><b>{{ site|tr('address') }}</b></div></div>
+<div class="contact-item"><i>🕘</i><div><small>{{ _("Ish vaqti") }}</small><b>{{ site|tr('work_hours') }}</b></div></div>
 </div>
-{% if site.map_embed %}<iframe class="map" src="{{ site.map_embed }}" loading="lazy" title="Xarita" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif %}
+{% if site.map_embed %}<iframe class="map" src="{{ site.map_embed }}" loading="lazy" title="{{ _('Xarita') }}" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif %}
 </div>
 </div></section>
 {% endblock %}
