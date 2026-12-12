@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block title %}Xarajatlar{% endblock %}
+{% block content %}
+<div class="top"><h1>Xarajatlar</h1><a class="btn ghost sm" href="?month={{ month }}&format=csv">⬇ CSV</a></div>
+<form class="card-form" method="post">{% include "admin/_csrf.html" %}
+<h2>Yangi xarajat</h2>
+<div class="two"><label>Summa (soʻm)<input name="amount" inputmode="numeric" required placeholder="1 500 000"></label>
+<label>Sana<input type="date" name="date" value="{{ today }}" required></label></div>
+<div class="two"><label>Turi<select name="category">{% for k, v in EXPENSE_CATEGORIES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+<label>Izoh<input name="note" maxlength="200" placeholder="Masalan: dekabr ijarasi"></label></div>
+<button class="btn">Qoʻshish</button></form>
+<form class="search" method="get"><input type="month" name="month" value="{{ month }}"><button class="btn sm">Koʻrsatish</button></form>
+<div class="kpis"><div class="kpi"><span>{{ month }} jami</span><b>{{ total|money }}</b></div>
+{% for k, v in by_cat %}<div class="kpi"><span>{{ EXPENSE_CATEGORIES.get(k, k) }}</span><b>{{ v|money }}</b></div>{% endfor %}</div>
+<div class="scroll"><table class="tbl"><tr><th>Sana</th><th>Turi</th><th>Summa</th><th>Izoh</th><th>Kim</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.date }}</td><td>{{ EXPENSE_CATEGORIES.get(r.category, r.category) }}</td><td><b>{{ r.amount|money }}</b></td><td>{{ r.note }}</td><td>{{ r.created_by }}</td>
+<td><form method="post" action="/admin/xarajatlar/{{ r.id }}/ochirish" data-confirm="Xarajat oʻchirilsinmi?">{% include "admin/_csrf.html" %}<button class="x">✕</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted">Bu oyda xarajat yozilmagan.</td></tr>{% endfor %}</table></div>
+{% endblock %}

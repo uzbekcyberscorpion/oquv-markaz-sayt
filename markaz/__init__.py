@@ -19,6 +19,9 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
         BOT_TOKEN=os.environ.get("BOT_TOKEN", ""),
         CHAT_ID=os.environ.get("CHAT_ID", ""),
+        ANTHROPIC_API_KEY=os.environ.get("ANTHROPIC_API_KEY", ""),
+        AI_MODEL=os.environ.get("AI_MODEL", "claude-opus-5-5"),
+        AI_EFFORT=os.environ.get("AI_EFFORT", "low"),
         ADMIN_PASSWORD=os.environ.get("ADMIN_PASSWORD", ""),
         DB_PATH=os.environ.get("DB_PATH", os.path.join(ROOT, "leads.db")),
         DATABASE_URL=os.environ.get("DATABASE_URL", ""),
@@ -57,6 +60,7 @@ def create_app(test_config=None):
         lang = g.get("lang", "uz")
         return {"csrf_token": csrf_token, "site": services.get_settings(),
                 "LEAD_STATUSES": services.LEAD_STATUSES, "PAY_METHODS": services.PAY_METHODS,
+                "LEAD_SOURCES": services.LEAD_SOURCES, "EXPENSE_CATEGORIES": services.EXPENSE_CATEGORIES,
                 "_": i18n.gettext, "lang": lang, "L": "/ru" if lang == "ru" else "",
                 "alt_paths": i18n.alt_paths(request.path)}
 

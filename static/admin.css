@@ -73,3 +73,12 @@ body.panel form:not(.card-form):not(.inline):not(.search){display:inline-block}
 body.panel form.card-form:not(.plain){background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
 .panel-box h2 + p, .card-form + h2{margin-top:0}
 .panel-box .card-form.plain + h2{margin-top:22px}
+/* Moliya hisoboti */
+.two-bars > div{display:grid;gap:3px}
+.two-bars .track{height:9px}
+.fill.spent{background:#e8833a}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent);vertical-align:middle}
+.legend-dot.spent{background:#e8833a}
+.status-list{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.report-preview{white-space:pre-wrap;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.9rem;margin:0}
+.ai-answer{white-space:pre-wrap}

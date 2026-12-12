@@ -40,7 +40,20 @@ DEFAULT_SETTINGS = {
     "yandex_verification": "",
     "yandex_metrika": "",
     "google_analytics": "",
+    # Telegram bot va avtomatik ishlar
+    "bot_welcome": "Assalomu alaykum! {center} botiga xush kelibsiz. Kurslar, narxlar va jadval haqida soʻrang yoki kursga yoziling.",
+    "bot_welcome_ru": "Здравствуйте! Добро пожаловать в бот {center}. Спрашивайте о курсах, ценах и расписании или запишитесь на курс.",
+    "ai_enabled": "1",
+    "ai_info": "",
+    "report_time": "09:00",
+    "reminder_day": "5",
+    "absence_notify": "1",
 }
+
+LEAD_SOURCES = {"sayt": "🌐 Sayt", "telegram": "✈️ Telegram", "ai": "🤖 AI bot", "": "✍️ Qoʻlda"}
+EXPENSE_CATEGORIES = {"oylik": "👩‍🏫 Ish haqi", "ijara": "🏢 Ijara", "kommunal": "💡 Kommunal",
+                      "reklama": "📣 Reklama", "jihoz": "🪑 Jihoz va kitoblar", "soliq": "🧾 Soliq",
+                      "boshqa": "📦 Boshqa"}
 
 
 def now():
@@ -126,16 +139,47 @@ def save_setting(key, value):
 
 
 # ---------- Telegram ----------
-def notify(text):
+def tg_api(method, payload, timeout=10):
+    """Telegram Bot API chaqiruvi. Xato bo'lsa None qaytaradi (asosiy amal to'xtamaydi)."""
     token = current_app.config.get("BOT_TOKEN")
-    chat_id = current_app.config.get("CHAT_ID")
-    if not token or not chat_id or current_app.config.get("TESTING"):
-        return
-    try:  # Telegram ishlamasa ham asosiy amal bajarilaveradi
-        requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
-                      json={"chat_id": chat_id, "text": text}, timeout=10)
-    except requests.RequestException:
-        pass
+    if not token:
+        return None
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{token}/{method}", json=payload, timeout=timeout)
+        return r.json()
+    except (requests.RequestException, ValueError):
+        return None
+
+
+def tg_send(chat_id, text, reply_markup=None):
+    if not chat_id or current_app.config.get("TESTING"):
+        return None
+    payload = {"chat_id": chat_id, "text": text[:4000], "disable_web_page_preview": True}
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+    return tg_api("sendMessage", payload)
+
+
+def notify(text):
+    """Admin (markaz egasi) guruhiga xabar."""
+    tg_send(current_app.config.get("CHAT_ID"), text)
+
+
+def once(key):
+    """Bir xil eslatma ikki marta yuborilmasligi uchun: birinchi chaqiruvda True, keyin False."""
+    if db.one("SELECT id FROM sent_log WHERE key=?", (key,)):
+        return False
+    try:
+        db.insert("sent_log", {"key": key, "created_at": now_str()})
+    except Exception:  # parallel jarayon allaqachon yozgan bo'lsa
+        db.db().rollback()
+        return False
+    return True
+
+
+def phone_key(phone):
+    """Raqamni solishtirish uchun oxirgi 9 ta raqam (998 kodi bilan yoki usiz bir xil)."""
+    return digits(phone)[-9:]
 
 
 # ---------- To'lov va qarzdorlik ----------

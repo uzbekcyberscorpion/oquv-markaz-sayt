@@ -75,6 +75,7 @@ Hammasi koʻchganini tekshirgandan keyin Render'dagi saytni oʻchirsangiz boʻla
 | GitHub'dagi yangi versiyani oʻrnatish | `sudo bash deploy/update.sh` |
 | Holatni koʻrish | `docker compose ps` |
 | Sayt loglari (xatolar) | `docker compose logs app --tail 100` |
+| Bot va eslatmalar loglari | `docker compose logs worker --tail 100` |
 | Qayta ishga tushirish | `docker compose restart app` |
 | Zaxira nusxalar roʻyxati | `ls -lh backups/` |
 | Zaxiradan tiklash | `sudo bash deploy/restore.sh backups/FAYL.sql.gz` |
@@ -88,7 +89,45 @@ SITE_URL=https://markaz.uz
 COOKIE_SECURE=1
 ```
 
-**Telegram xabarnomalari:** `.env` dagi `BOT_TOKEN` va `CHAT_ID` ni toʻldirib, `docker compose up -d`.
+## 5a. Telegram bot va AI administrator
+
+Bot alohida `worker` jarayonida ishlaydi (`docker compose up -d` uni ham ishga tushiradi). U:
+- mijozlarga kurslar, narxlar, manzilni koʻrsatadi va kursga yozib oladi (ariza CRMga tushadi);
+- erkin savollarga AI administrator sifatida oʻzbek va rus tilida javob beradi;
+- ota-onaga raqami orqali kabinet ochadi: qarz, davomat, baholar;
+- qarzdorlarga oyiga bir marta eslatma, darsga kelmaganda ota-onaga xabar yuboradi;
+- har kuni ertalab sizga hisobot yuboradi.
+
+**1. Bot yaratish.** Telegram'da @BotFather ga `/newbot` yozing, nom bering va berilgan tokenni oling.
+
+**2. Admin chatining ID raqami.** Xabarlar boradigan guruh yarating va botni unga qoʻshing.
+Guruhga biror xabar yozing, soʻng brauzerda oching: `https://api.telegram.org/bot<TOKEN>/getUpdates`.
+`"chat":{"id":-100...}` dagi raqam — `CHAT_ID`. (Bu sahifani bot hali ishga tushmasdan oching:
+worker ishlayotgan boʻlsa, xabarlarni oʻzi oladi.)
+
+**3. AI kaliti (ixtiyoriy).** platform.claude.com da hisob oching, **API Keys** boʻlimida kalit yarating
+va balansni toʻldiring. Kalitsiz ham bot ishlaydi: erkin savollar administratorga yuboriladi.
+
+**4. `.env` ga yozing** va qayta ishga tushiring:
+
+```
+BOT_TOKEN=123456:ABC...
+CHAT_ID=-100123456789
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+```bash
+docker compose up -d
+docker compose logs worker --tail 20   # «Bot ishga tushdi: @...» chiqishi kerak
+```
+
+**5. Sozlash.** Admin panel → **🤖 Telegram bot va AI**: salomlashuv matni, AI uchun qoʻshimcha maʼlumot
+(chegirmalar, sinov darsi, toʻlov usullari), hisobot vaqti, qarz eslatmasi kuni. Shu sahifada AI javobini sinab koʻrish mumkin.
+
+**AI xarajati.** Har bir javob uchun Claude API ga toʻlanadi (soʻz miqdoriga qarab). Odatiy savol-javob
+bir necha sentga tushadi. Aniq sarfni platform.claude.com dagi **Usage** sahifasida kuzating
+va u yerda oylik limit qoʻying. Arzonroq model uchun `.env` ga `AI_MODEL=claude-sonnet-5-5`
+yoki `AI_MODEL=claude-haiku-5-5` yozish mumkin (sifatini sinab koʻring).
 
 ## 6. Muhim
 

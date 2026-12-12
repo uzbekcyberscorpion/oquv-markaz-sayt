@@ -3,10 +3,10 @@ import csv
 import io
 import re
 
-from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
-from . import db, services
+from . import ai, bot, db, jobs, services
 from .auth import staff_required
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -45,6 +45,7 @@ def dashboard(user):
         "students": db.scalar("SELECT COUNT(*) AS n FROM students WHERE status='active'"),
         "groups": db.scalar("SELECT COUNT(*) AS n FROM class_groups WHERE status='active'"),
         "month_income": db.scalar("SELECT COALESCE(SUM(amount),0) AS s FROM payments WHERE month=?", (month,)),
+        "month_spent": db.scalar("SELECT COALESCE(SUM(amount),0) AS s FROM expenses WHERE date LIKE ?", (month + "%",)),
         "debt_total": sum(d["debt"] for d in debts),
         "debtors": len({d["student_id"] for d in debts}),
     }
@@ -332,7 +333,160 @@ def payments(user):
 @admin_only
 def debtors(user):
     rows = services.debtors()
-    return render_template("admin/debtors.html", user=user, rows=rows, total=sum(r["debt"] for r in rows))
+    linked = {r["student_id"] for r in rows
+              if bot.linked_chats(db.one("SELECT * FROM students WHERE id=?", (r["student_id"],)))}
+    return render_template("admin/debtors.html", user=user, rows=rows, total=sum(r["debt"] for r in rows),
+                           linked=linked, bot_on=bool(current_app.config.get("BOT_TOKEN")))
+
+
+@bp.post("/qarzdorlar/eslatma")
+@admin_only
+def debtors_remind(user):
+    if not current_app.config.get("BOT_TOKEN"):
+        flash("Telegram bot ulanmagan (BOT_TOKEN)", "error")
+    else:
+        n = jobs.debt_reminders()
+        flash(f"{n} ta eslatma yuborildi" if n else "Yangi eslatma yoʻq: bu oy hammasiga yuborilgan yoki "
+              "qarzdorlar botga ulanmagan", "ok")
+    return redirect(url_for("admin.debtors"))
+
+
+# ---------- Xarajatlar ----------
+@bp.route("/xarajatlar", methods=["GET", "POST"])
+@admin_only
+def expenses(user):
+    if request.method == "POST":
+        amount = services.to_int(form("amount"))
+        date = form("date")[:10] or services.today()
+        category = form("category") if form("category") in services.EXPENSE_CATEGORIES else "boshqa"
+        if amount <= 0 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            flash("Summa va sanani toʻgʻri kiriting", "error")
+        else:
+            db.insert("expenses", {"date": date, "category": category, "amount": amount, "note": form("note")[:200],
+                                   "created_at": services.now_str(), "created_by": user["username"]})
+            flash(f"{services.money(amount)} xarajat yozildi", "ok")
+        return redirect(url_for("admin.expenses", month=date[:7]))
+    month = (request.args.get("month") or services.this_month())[:7]
+    rows = db.all("SELECT * FROM expenses WHERE date LIKE ? ORDER BY date DESC, id DESC", (month + "%",))
+    by_cat = {}
+    for r in rows:
+        by_cat[r["category"]] = by_cat.get(r["category"], 0) + r["amount"]
+    if request.args.get("format") == "csv":
+        return csv_response(f"xarajatlar-{month}.csv", ["Sana", "Turi", "Summa", "Izoh", "Kim"],
+                            [[r["date"], services.EXPENSE_CATEGORIES.get(r["category"], r["category"]), r["amount"],
+                              r["note"], r["created_by"]] for r in rows])
+    return render_template("admin/expenses.html", user=user, rows=rows, month=month, today=services.today(),
+                           total=sum(r["amount"] for r in rows), by_cat=sorted(by_cat.items(), key=lambda x: -x[1]))
+
+
+@bp.post("/xarajatlar/<int:expense_id>/ochirish")
+@admin_only
+def expense_delete(user, expense_id):
+    db.run("DELETE FROM expenses WHERE id=?", (expense_id,))
+    flash("Xarajat oʻchirildi", "ok")
+    return back(url_for("admin.expenses"))
+
+
+# ---------- Moliya va o'sish hisoboti ----------
+def _last_months(n=12):
+    y, m = map(int, services.this_month().split("-"))
+    out = []
+    for _ in range(n):
+        out.append(f"{y:04d}-{m:02d}")
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+    return out[::-1]
+
+
+@bp.get("/hisobot")
+@admin_only
+def report(user):
+    months = _last_months(12)
+    income = {r["month"]: r["s"] for r in db.all("SELECT month, SUM(amount) AS s FROM payments GROUP BY month")}
+    spent = {}
+    for r in db.all("SELECT date, amount FROM expenses"):
+        spent[r["date"][:7]] = spent.get(r["date"][:7], 0) + r["amount"]
+    leads, won = {}, {}
+    for r in db.all("SELECT created_at, status FROM leads"):
+        k = r["created_at"][:7]
+        leads[k] = leads.get(k, 0) + 1
+        won[k] = won.get(k, 0) + (r["status"] == "yozildi")
+    joined = {}
+    for r in db.all("SELECT created_at FROM students"):
+        joined[r["created_at"][:7]] = joined.get(r["created_at"][:7], 0) + 1
+    rows = [{"month": m, "income": int(income.get(m) or 0), "spent": spent.get(m, 0), "leads": leads.get(m, 0),
+             "won": won.get(m, 0), "joined": joined.get(m, 0)} for m in months]
+    for r in rows:
+        r["profit"] = r["income"] - r["spent"]
+    while len(rows) > 3 and not any(rows[0][k] for k in ("income", "spent", "leads", "joined")):
+        rows.pop(0)  # tizim ishlatilmagan boshlang'ich oylarni ko'rsatmaymiz
+    peak = max([max(r["income"], r["spent"]) for r in rows] + [1])
+    sources = db.all("""SELECT source, COUNT(*) AS n, SUM(CASE WHEN status='yozildi' THEN 1 ELSE 0 END) AS won
+                        FROM leads GROUP BY source ORDER BY n DESC""")
+    courses = db.all("""SELECT c.title, COUNT(DISTINCT e.student_id) AS students FROM courses c
+                        LEFT JOIN class_groups g ON g.course_id=c.id
+                        LEFT JOIN enrollments e ON e.group_id=g.id AND (e.left_at IS NULL OR e.left_at='')
+                        GROUP BY c.id, c.title ORDER BY students DESC""")
+    total = {k: sum(r[k] for r in rows) for k in ("income", "spent", "profit", "leads", "won")}
+    return render_template("admin/report.html", user=user, rows=rows, peak=peak, sources=sources,
+                           courses=courses, total=total)
+
+
+# ---------- Telegram bot va AI ----------
+BOT_SETTINGS = [("bot_welcome", "Botdagi salomlashuv matni"), ("bot_welcome_ru", "🇷🇺 Salomlashuv (rus tilida)"),
+                ("ai_info", "AI administrator uchun qoʻshimcha maʼlumot"), ("report_time", "Kunlik hisobot vaqti"),
+                ("reminder_day", "Qarz eslatmasi har oyning nechanchi kuni")]
+
+
+@bp.route("/bot", methods=["GET", "POST"])
+@admin_only
+def bot_settings(user):
+    if request.method == "POST":
+        for key, _ in BOT_SETTINGS:
+            value = form(key)[:3000]
+            if key == "report_time" and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
+                value = "09:00"
+            if key == "reminder_day":
+                value = str(min(28, max(0, services.to_int(value))))
+            services.save_setting(key, value)
+        for key in ("ai_enabled", "absence_notify"):
+            services.save_setting(key, "1" if request.form.get(key) else "0")
+        flash("Bot sozlamalari saqlandi", "ok")
+        return redirect(url_for("admin.bot_settings"))
+    cfg = current_app.config
+    stats = {"chats": db.scalar("SELECT COUNT(*) AS n FROM tg_chats"),
+             "linked": db.scalar("SELECT COUNT(*) AS n FROM tg_chats WHERE phone<>''"),
+             "leads": db.scalar("SELECT COUNT(*) AS n FROM leads WHERE source IN ('telegram', 'ai')"),
+             "ai_leads": db.scalar("SELECT COUNT(*) AS n FROM leads WHERE source='ai'")}
+    return render_template("admin/bot.html", user=user, fields=BOT_SETTINGS, stats=stats,
+                           bot_on=bool(cfg.get("BOT_TOKEN")), chat_on=bool(cfg.get("CHAT_ID")),
+                           ai_key=bool(cfg.get("ANTHROPIC_API_KEY")), ai_model=cfg.get("AI_MODEL"),
+                           report_preview=jobs.daily_report())
+
+
+@bp.post("/bot/hisobot")
+@admin_only
+def bot_send_report(user):
+    if not current_app.config.get("BOT_TOKEN") or not current_app.config.get("CHAT_ID"):
+        flash("BOT_TOKEN va CHAT_ID .env faylida yozilmagan", "error")
+    else:
+        jobs.send_daily_report()
+        flash("Hisobot Telegram'ga yuborildi", "ok")
+    return redirect(url_for("admin.bot_settings"))
+
+
+@bp.post("/bot/sinov")
+@admin_only
+def bot_ai_test(user):
+    question = form("question")[:500]
+    answer = ""
+    if not current_app.config.get("ANTHROPIC_API_KEY"):
+        flash("ANTHROPIC_API_KEY .env faylida yozilmagan", "error")
+    elif question:
+        try:
+            answer, _ = ai.answer([], question, {"username": "admin-sinov"})
+        except Exception as e:  # kalit noto'g'ri, tarmoq va h.k.
+            flash(f"AI xizmatiga ulanib boʻlmadi: {type(e).__name__}", "error")
+    return render_template("admin/bot_test.html", user=user, question=question, answer=answer)
 
 
 # ---------- Guruhlar ----------
@@ -433,7 +587,9 @@ def group(user, group_id):
 @any_staff
 def attendance(user, group_id):
     g = _group_or_404(user, group_id)
-    date = (request.values.get("date") or services.today())[:10]
+    date = (request.values.get("date") or "")[:10]
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        date = services.today()
     students_ = _group_students(group_id)
     if request.method == "POST":
         present = set(request.form.getlist("present"))
@@ -441,9 +597,14 @@ def attendance(user, group_id):
             db.run("""INSERT INTO attendance (group_id, student_id, date, present) VALUES (?, ?, ?, ?)
                       ON CONFLICT (group_id, student_id, date) DO UPDATE SET present=excluded.present""",
                    (group_id, s["id"], date, 1 if str(s["id"]) in present else 0))
-        absent = [s["full_name"] for s in students_ if str(s["id"]) not in present]
+        absent = [s for s in students_ if str(s["id"]) not in present]
         if absent:
-            services.notify(f"🚫 Darsga kelmadi ({g['name']}, {date}):\n" + "\n".join(absent))
+            services.notify(f"🚫 Darsga kelmadi ({g['name']}, {date}):\n" + "\n".join(s["full_name"] for s in absent))
+            if date == services.today():  # ota-onalarga faqat bugungi dars haqida xabar
+                full = [db.one("SELECT * FROM students WHERE id=?", (s["id"],)) for s in absent]
+                sent = jobs.absence_alerts(g, date, full)
+                if sent:
+                    flash(f"{sent} ta ota-onaga Telegram orqali xabar yuborildi", "ok")
         flash(f"{date} davomati saqlandi", "ok")
         return redirect(url_for("admin.attendance", group_id=group_id, date=date))
     marks = {r["student_id"]: r["present"] for r in

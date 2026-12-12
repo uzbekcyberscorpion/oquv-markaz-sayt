@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% block title %}AI sinovi{% endblock %}
+{% block content %}
+<div class="top"><h1>AI administrator sinovi</h1><a class="btn ghost sm" href="/admin/bot">← Orqaga</a></div>
+<div class="panel-box"><p><b>Savol:</b> {{ question }}</p>
+{% if answer %}<p class="ai-answer"><b>Javob:</b> {{ answer }}</p>{% else %}<p class="muted">Javob olinmadi.</p>{% endif %}</div>
+<form class="card-form" method="post" action="/admin/bot/sinov">{% include "admin/_csrf.html" %}
+<label>Yana savol<input name="question" maxlength="500" required></label><button class="btn">Soʻrash</button></form>
+{% endblock %}

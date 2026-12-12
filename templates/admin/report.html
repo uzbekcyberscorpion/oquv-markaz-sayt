@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% block title %}Moliya hisoboti{% endblock %}
+{% block content %}
+<div class="top"><h1>Moliya va oʻsish hisoboti</h1><span class="muted">Soʻnggi 12 oy</span></div>
+<div class="kpis">
+<div class="kpi"><span>Tushum</span><b>{{ total.income|money }}</b></div>
+<div class="kpi"><span>Xarajat</span><b>{{ total.spent|money }}</b></div>
+<div class="kpi"><span>Foyda</span><b class="{{ 'red' if total.profit < 0 }}">{{ total.profit|money }}</b></div>
+<div class="kpi"><span>Arizalar → yozildi</span><b>{{ total.leads }} → {{ total.won }}{% if total.leads %} <small class="muted">({{ (total.won * 100 / total.leads)|round|int }}%)</small>{% endif %}</b></div>
+</div>
+<div class="panel-box"><h2>Tushum va xarajat</h2>
+<p class="muted" style="margin-top:0"><span class="legend-dot"></span> tushum &nbsp; <span class="legend-dot spent"></span> xarajat</p>
+<div class="bars">{% for r in rows %}<div class="bar-row two-bars"><span>{{ r.month }}</span>
+<div><div class="track"><div class="fill" style="width:{{ (r.income * 100 / peak)|round(1) }}%"></div></div><div class="track"><div class="fill spent" style="width:{{ (r.spent * 100 / peak)|round(1) }}%"></div></div></div>
+<b class="{{ 'red' if r.profit < 0 }}">{{ r.profit|money }}</b></div>{% endfor %}</div></div>
+<div class="scroll"><table class="tbl"><tr><th>Oy</th><th>Tushum</th><th>Xarajat</th><th>Foyda</th><th>Arizalar</th><th>Yozildi</th><th>Yangi oʻquvchilar</th></tr>
+{% for r in rows|reverse %}<tr><td>{{ r.month }}</td><td>{{ r.income|money }}</td><td>{{ r.spent|money }}</td><td><b class="{{ 'red' if r.profit < 0 }}">{{ r.profit|money }}</b></td><td>{{ r.leads }}</td><td>{{ r.won }}</td><td>{{ r.joined }}</td></tr>{% endfor %}</table></div>
+<div class="cols" style="margin-top:16px">
+<div class="panel-box"><h2>Arizalar qayerdan keladi</h2>
+{% for s in sources %}<div class="row"><span>{{ LEAD_SOURCES.get(s.source or '', s.source) }}</span><span>{{ s.n }} ta · yozildi {{ s.won or 0 }}{% if s.n %} ({{ ((s.won or 0) * 100 / s.n)|round|int }}%){% endif %}</span></div>
+{% else %}<p class="muted">Hali ariza yoʻq.</p>{% endfor %}</div>
+<div class="panel-box"><h2>Kurslar boʻyicha oʻquvchilar</h2>
+{% for c in courses %}<div class="row"><span>{{ c.title|course_icon }} {{ c.title }}</span><b>{{ c.students }}</b></div>{% endfor %}</div>
+</div>
+{% endblock %}
