@@ -6,7 +6,7 @@ import re
 from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
-from . import ai, bot, db, jobs, services
+from . import ai, bot, db, hooks, jobs, services
 from .auth import staff_required
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -457,10 +457,28 @@ def bot_settings(user):
              "linked": db.scalar("SELECT COUNT(*) AS n FROM tg_chats WHERE phone<>''"),
              "leads": db.scalar("SELECT COUNT(*) AS n FROM leads WHERE source IN ('telegram', 'ai')"),
              "ai_leads": db.scalar("SELECT COUNT(*) AS n FROM leads WHERE source='ai'")}
+    webhook = hooks.webhook_info() if cfg.get("BOT_TOKEN") and not cfg.get("TESTING") else {}
     return render_template("admin/bot.html", user=user, fields=BOT_SETTINGS, stats=stats,
+                           webhook=webhook, webhook_url=hooks.base_url() + "/api/telegram",
+                           cron_url=hooks.base_url() + "/api/cron?key=" + hooks.cron_key(),
+                           secret_fixed=cfg.get("SECRET_KEY_FIXED") or cfg.get("TESTING"),
                            bot_on=bool(cfg.get("BOT_TOKEN")), chat_on=bool(cfg.get("CHAT_ID")),
                            ai_key=bool(cfg.get("ANTHROPIC_API_KEY")), ai_model=cfg.get("AI_MODEL"),
                            report_preview=jobs.daily_report())
+
+
+@bp.post("/bot/webhook")
+@admin_only
+def bot_webhook(user):
+    if not current_app.config.get("BOT_TOKEN"):
+        flash("Avval BOT_TOKEN ni hosting sozlamalariga yozing", "error")
+    else:
+        res = hooks.set_webhook() or {}
+        if res.get("ok"):
+            flash("Bot saytga ulandi (webhook). Telegram'da botga /start yozib tekshiring.", "ok")
+        else:
+            flash(f"Telegram rad etdi: {res.get('description') or 'javob yoʻq'}", "error")
+    return redirect(url_for("admin.bot_settings"))
 
 
 @bp.post("/bot/hisobot")

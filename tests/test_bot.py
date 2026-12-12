@@ -226,3 +226,43 @@ def test_bot_settings_page(app, client):
     with app.app_context():
         assert "Sinov darsi bepul" in ai.system_prompt()
     assert client.get("/admin/qarzdorlar").status_code == 200
+
+
+def test_telegram_webhook_and_cron(app, client, sent, monkeypatch):
+    from markaz import hooks
+    app.config["BOT_TOKEN"] = "123:abc"
+    with app.test_request_context():
+        secret, key = hooks.webhook_secret(), hooks.cron_key()
+    update = msg("/start")
+    update["update_id"] = 77
+    # Maxfiy kalitsiz yoki noto'g'ri kalit bilan rad etiladi
+    assert client.post("/api/telegram", json=update).status_code == 403
+    assert client.post("/api/telegram", json=update,
+                       headers={"X-Telegram-Bot-Api-Secret-Token": "notogri"}).status_code == 403
+    h = {"X-Telegram-Bot-Api-Secret-Token": secret}
+    assert client.post("/api/telegram", json=update, headers=h).status_code == 200
+    assert "xush kelibsiz" in sent[-1][1]
+    # Telegram bir xabarni qayta yuborsa, ikkinchi javob ketmaydi
+    n = len(sent)
+    assert client.post("/api/telegram", json=update, headers=h).status_code == 200
+    assert len(sent) == n
+    # Xato bo'lsa ham Telegram'ga 200 qaytadi
+    monkeypatch.setattr(bot, "handle_update", lambda u: 1 / 0)
+    assert client.post("/api/telegram", json={"update_id": 78}, headers=h).status_code == 200
+    # Cron
+    notes = []
+    monkeypatch.setattr(services, "notify", notes.append)
+    assert client.get("/api/cron?key=notogri").status_code == 403
+    r = client.get(f"/api/cron?key={key}")
+    assert r.status_code == 200 and r.json["ok"]
+    # Admin sahifasida ulash tugmasi va cron manzili ko'rinadi
+    login_admin(client)
+    monkeypatch.setattr(services, "tg_api", lambda method, payload, timeout=10: {"ok": True, "result": {}})
+    page = client.get("/admin/bot").get_data(as_text=True)
+    assert "/api/cron?key=" + key in page and "Botni shu saytga ulash" in page
+    r = post(client, "/admin/bot/webhook", {}, page="/admin/bot")
+    assert r.status_code == 302
+
+
+def test_webhook_disabled_without_token(client):
+    assert client.post("/api/telegram", json={}).status_code == 404

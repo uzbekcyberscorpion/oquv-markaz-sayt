@@ -124,6 +124,16 @@ docker compose logs worker --tail 20   # «Bot ishga tushdi: @...» chiqishi ker
 **5. Sozlash.** Admin panel → **🤖 Telegram bot va AI**: salomlashuv matni, AI uchun qoʻshimcha maʼlumot
 (chegirmalar, sinov darsi, toʻlov usullari), hisobot vaqti, qarz eslatmasi kuni. Shu sahifada AI javobini sinab koʻrish mumkin.
 
+**Bepul Render'da (worker'siz).** Render'ning bepul tarifida alohida fon jarayoni yoʻq, shuning uchun:
+1. Render → saytingiz → **Environment** boʻlimiga `BOT_TOKEN`, `CHAT_ID`, `ANTHROPIC_API_KEY` qoʻshing.
+   `SECRET_KEY` ham yozilgan boʻlishi shart (uzun tasodifiy satr), aks holda bot ulanishi uziladi.
+   Saqlang: sayt qayta ishga tushadi.
+2. Admin panel → **🤖 Telegram bot va AI** → **«🔗 Botni shu saytga ulash»** tugmasini bosing.
+3. Shu sahifadagi **cron manzilini** nusxalang. cron-job.org da bepul hisob ochib, shu manzilni
+   **har 10 daqiqada** chaqiradigan vazifa yarating. Ertalabki hisobot va eslatmalar shu orqali ishlaydi,
+   sayt esa «uxlab» qolmaydi.
+4. Telegram'da botga `/start` yozib tekshiring.
+
 **AI xarajati.** Har bir javob uchun Claude API ga toʻlanadi (soʻz miqdoriga qarab). Odatiy savol-javob
 bir necha sentga tushadi. Aniq sarfni platform.claude.com dagi **Usage** sahifasida kuzating
 va u yerda oylik limit qoʻying. Arzonroq model uchun `.env` ga `AI_MODEL=claude-sonnet-5-5`
