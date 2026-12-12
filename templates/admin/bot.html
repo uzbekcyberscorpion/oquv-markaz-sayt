@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% block title %}Telegram bot va AI{% endblock %}
+{% block content %}
+<div class="top"><h1>Telegram bot va AI administrator</h1></div>
+<div class="kpis">
+<div class="kpi"><span>Botdan foydalanganlar</span><b>{{ stats.chats }}</b></div>
+<div class="kpi"><span>Kabinetga ulangan ota-onalar</span><b>{{ stats.linked }}</b></div>
+<div class="kpi"><span>Botdan kelgan arizalar</span><b>{{ stats.leads }}</b></div>
+<div class="kpi"><span>Shundan AI yozgan</span><b>{{ stats.ai_leads }}</b></div>
+</div>
+<div class="cols">
+<div class="panel-box"><h2>Holat</h2>
+<ul class="status-list">
+<li>{{ '✅' if bot_on else '❌' }} Telegram bot (BOT_TOKEN)</li>
+<li>{{ '✅' if chat_on else '❌' }} Admin xabarlari guruhi (CHAT_ID)</li>
+<li>{{ '✅' if ai_key else '❌' }} AI administrator (ANTHROPIC_API_KEY){% if ai_key %} · <small class="muted">{{ ai_model }}</small>{% endif %}</li>
+</ul>
+{% if not (bot_on and ai_key) %}<p class="muted">Kalitlar serverdagi <b>.env</b> faylida yoziladi — qanday olish DEPLOY.md qoʻllanmasining «Telegram bot va AI» boʻlimida. Bot alohida <b>worker</b> jarayonida ishlaydi.</p>{% endif %}
+<p class="muted">Bot nima qiladi:</p>
+<ul class="muted">
+<li>Kurslar, narxlar, manzilni koʻrsatadi va kursga yozib oladi (ariza CRMga tushadi).</li>
+<li>Erkin savollarga AI administrator markaz maʼlumotlari asosida javob beradi (oʻzbek va rus tilida).</li>
+<li>Ota-ona telefon raqami orqali kabinetga kiradi: qarz, davomat, baholar.</li>
+<li>Qarzdorlarga oyiga bir marta eslatma, darsga kelmaganda ota-onaga xabar yuboradi.</li>
+<li>Har kuni ertalab sizga hisobot yuboradi.</li>
+</ul></div>
+<div class="panel-box"><h2>Ertalabki hisobot namunasi</h2>
+<pre class="report-preview">{{ report_preview }}</pre>
+{% if bot_on and chat_on %}<form class="inline" method="post" action="/admin/bot/hisobot">{% include "admin/_csrf.html" %}<button class="btn sm">✈️ Hozir yuborish</button></form>{% endif %}
+</div></div>
+{% if ai_key %}<form class="card-form" method="post" action="/admin/bot/sinov">{% include "admin/_csrf.html" %}
+<h2>AI administratorni sinash</h2>
+<p class="muted" style="margin:0">Mijoz sifatida savol yozing va javobni koʻring. Kurs, narx yoki savol-javoblarni oʻzgartirsangiz, AI darhol yangi maʼlumotdan foydalanadi.</p>
+<label>Savol<input name="question" maxlength="500" required placeholder="IELTS kursi qancha turadi va qachon boshlanadi?"></label>
+<button class="btn">Soʻrash</button></form>{% endif %}
+<form class="card-form" method="post">{% include "admin/_csrf.html" %}
+<h2>Sozlamalar</h2>
+<label class="check"><input type="checkbox" name="ai_enabled" value="1" {{ 'checked' if site.ai_enabled == '1' }}> AI administrator erkin savollarga javob bersin</label>
+<label class="check"><input type="checkbox" name="absence_notify" value="1" {{ 'checked' if site.absence_notify == '1' }}> Darsga kelmaganda ota-onaga xabar yuborilsin</label>
+{% for key, label in fields %}
+{% if key in ('bot_welcome', 'bot_welcome_ru') %}<label>{{ label }} <small class="muted">({center} — markaz nomi)</small><textarea name="{{ key }}" rows="2">{{ site[key] }}</textarea></label>
+{% elif key == 'ai_info' %}<label>{{ label }} <small class="muted">— chegirmalar, toʻlov usullari, sinov darsi, yosh chegarasi va h.k. AI faqat shu va saytdagi maʼlumotlarga tayanadi.</small><textarea name="{{ key }}" rows="6" placeholder="Masalan: Birinchi sinov darsi bepul. Aka-uka/opa-singillarga 10% chegirma. Toʻlov Click, Payme yoki naqd.">{{ site[key] }}</textarea></label>
+{% elif key == 'report_time' %}<label>{{ label }}<input type="time" name="{{ key }}" value="{{ site[key] }}"></label>
+{% else %}<label>{{ label }} <small class="muted">(0 — oʻchirilgan)</small><input type="number" min="0" max="28" name="{{ key }}" value="{{ site[key] }}"></label>{% endif %}
+{% endfor %}
+<button class="btn">Saqlash</button></form>
+{% endblock %}

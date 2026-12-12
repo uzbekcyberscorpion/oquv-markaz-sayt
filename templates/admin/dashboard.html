@@ -7,6 +7,7 @@
 <a class="kpi" href="/admin/oquvchilar"><span>Faol oʻquvchilar</span><b>{{ stats.students }}</b></a>
 <a class="kpi" href="/admin/guruhlar"><span>Faol guruhlar</span><b>{{ stats.groups }}</b></a>
 <a class="kpi" href="/admin/tolovlar"><span>Shu oy tushum</span><b>{{ stats.month_income|money }}</b></a>
+<a class="kpi" href="/admin/hisobot"><span>Shu oy foyda</span><b class="{{ 'red' if stats.month_income - stats.month_spent < 0 }}">{{ (stats.month_income - stats.month_spent)|money }}</b></a>
 <a class="kpi warn" href="/admin/qarzdorlar"><span>Umumiy qarz ({{ stats.debtors }} kishi)</span><b>{{ stats.debt_total|money }}</b></a>
 </div>
 <div class="cols">

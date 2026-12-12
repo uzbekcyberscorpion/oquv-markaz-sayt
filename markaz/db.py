@@ -139,6 +139,14 @@ CREATE TABLE IF NOT EXISTS faqs (
 CREATE TABLE IF NOT EXISTS news (
     id {pk}, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, body TEXT DEFAULT '',
     published INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS expenses (
+    id {pk}, date TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'boshqa', amount INTEGER NOT NULL,
+    note TEXT DEFAULT '', created_at TEXT NOT NULL, created_by TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS tg_chats (
+    chat_id TEXT PRIMARY KEY, name TEXT DEFAULT '', lang TEXT NOT NULL DEFAULT 'uz',
+    username TEXT DEFAULT '', phone TEXT DEFAULT '', state TEXT DEFAULT '', data TEXT DEFAULT '', history TEXT DEFAULT '', updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sent_log (
+    id {pk}, key TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL);
 """
 
 
@@ -150,6 +158,7 @@ NEW_COLUMNS = {
     "testimonials": ["text_ru", "result_ru"],
     "faqs": ["question_ru", "answer_ru"],
     "news": ["title_ru", "body_ru"],
+    "leads": ["source"],
 }
 
 

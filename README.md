@@ -21,7 +21,9 @@ Flask asosidagi toʻliq tizim: ochiq sayt, admin panel (CRM), ustoz paneli va o�
 - Guruhlar: kurs, ustoz, kunlar, vaqt, xona, narx
 - Davomat (sana boʻyicha) va baholar (test natijalari)
 - Toʻlovlar: oy va usul boʻyicha (naqd, karta, Click, Payme), oylik hisobot, CSV
-- Qarzdorlar: avtomatik hisob (qoʻshilgan oydan shu oygacha toʻlov, chegirma bilan, minus toʻlangan summa)
+- Qarzdorlar: avtomatik hisob (qoʻshilgan oydan shu oygacha toʻlov, chegirma bilan, minus toʻlangan summa), Telegram orqali eslatma
+- Xarajatlar: ish haqi, ijara, kommunal, reklama va boshqalar, oy boʻyicha, CSV
+- Moliya hisoboti: 12 oylik tushum, xarajat va foyda, arizalar konversiyasi, arizalar manbasi, kurslar boʻyicha oʻquvchilar
 - Kontent: kurslar, ustozlar, natijalar, savollar, yangiliklar
 - Sozlamalar: markaz nomi, telefon, manzil, Telegram, Instagram, xarita, bosh sahifa matni
 - Foydalanuvchilar: admin va ustoz hisoblari
@@ -30,7 +32,14 @@ Flask asosidagi toʻliq tizim: ochiq sayt, admin panel (CRM), ustoz paneli va o�
 
 **Oʻquvchi kabineti (`/kabinet`).** Oʻquvchi telefon raqami va admin bergan parol bilan kiradi. Guruhlari, jadvali, davomati, baholari, toʻlovlari va qarzini koʻradi, parolini oʻzgartira oladi.
 
-**Telegram xabarnomalari:** yangi ariza, qabul qilingan toʻlov, darsga kelmaganlar.
+**Telegram bot va AI administrator** (`python -m markaz.worker`, Docker'da `worker` xizmati):
+- Mijozlar uchun: kurslar va narxlar, manzil, kursga yozilish (ariza CRMga tushadi), oʻzbek va rus tili
+- AI administrator (Claude API): erkin savollarga markaz maʼlumotlari asosida javob beradi, raqamini qoldirganlarni arizaga yozadi
+- Ota-ona kabineti: oʻz telefon raqami orqali kiradi, qarz, davomat va baholarni koʻradi
+- Avtomatik: qarzdorlarga oyiga bir marta eslatma, darsga kelmaganda ota-onaga xabar, har kuni ertalab egasiga hisobot
+- Admin guruhiga: yangi ariza, qabul qilingan toʻlov, darsga kelmaganlar
+
+Sozlash: [DEPLOY.md](DEPLOY.md) → «Telegram bot va AI administrator».
 
 **Xavfsizlik:** parollar hash qilinadi, barcha formalarda CSRF himoyasi bor, login urinishlari cheklangan, rollar boʻyicha ruxsatlar tekshiriladi.
 
@@ -67,6 +76,10 @@ markaz/
   public.py         ochiq sayt
   admin.py          admin va ustoz paneli
   cabinet.py        oʻquvchi kabineti
+  bot.py            Telegram bot (menyu, yozilish, ota-ona kabineti)
+  ai.py             AI administrator (Claude API)
+  jobs.py           ertalabki hisobot, qarz eslatmalari, darsga kelmaganlik xabari
+  worker.py         fon jarayoni: bot + har daqiqalik avtomatik ishlar
   seed.py           namunaviy kontent
 templates/          Jinja shablonlari (public, admin, cabinet, auth)
 static/             style.css, admin.css, app.js

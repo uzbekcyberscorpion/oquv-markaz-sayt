@@ -1,9 +1,10 @@
 {% extends "admin/base.html" %}
 {% block title %}Qarzdorlar{% endblock %}
 {% block content %}
-<div class="top"><h1>Qarzdorlar</h1><span class="tag red">Jami: {{ total|money }}</span></div>
-<p class="muted">Qarz = guruhga qoʻshilgan oydan shu oygacha oylik toʻlov (chegirma bilan) − toʻlangan summa.</p>
+<div class="top"><h1>Qarzdorlar</h1><div class="actions"><span class="tag red">Jami: {{ total|money }}</span>
+{% if bot_on %}<form method="post" action="/admin/qarzdorlar/eslatma" data-confirm="Botga ulangan qarzdorlarga eslatma yuborilsinmi? (har biriga oyiga bir marta)">{% include "admin/_csrf.html" %}<button class="btn sm">✈️ Telegram eslatma yuborish</button></form>{% endif %}</div></div>
+<p class="muted">Qarz = guruhga qoʻshilgan oydan shu oygacha oylik toʻlov (chegirma bilan) − toʻlangan summa. ✈️ belgisi — ota-onasi Telegram botga ulangan, eslatma avtomatik boradi.</p>
 <div class="scroll"><table class="tbl"><tr><th>Oʻquvchi</th><th>Telefon</th><th>Guruh</th><th>Oylik</th><th>Toʻlangan</th><th>Qarz</th></tr>
-{% for r in rows %}<tr><td><a href="/admin/oquvchilar/{{ r.student_id }}"><b>{{ r.full_name }}</b></a></td><td><a href="tel:{{ r.phone }}">{{ r.phone }}</a></td><td>{{ r.group_name }}</td><td>{{ r.fee|money }}</td><td>{{ r.paid|money }}</td><td><b class="red">{{ r.debt|money }}</b></td></tr>
+{% for r in rows %}<tr><td><a href="/admin/oquvchilar/{{ r.student_id }}"><b>{{ r.full_name }}</b></a>{% if r.student_id in linked %} ✈️{% endif %}</td><td><a href="tel:{{ r.phone }}">{{ r.phone }}</a></td><td>{{ r.group_name }}</td><td>{{ r.fee|money }}</td><td>{{ r.paid|money }}</td><td><b class="red">{{ r.debt|money }}</b></td></tr>
 {% else %}<tr><td colspan="6" class="muted">Qarzdorlar yoʻq 🎉</td></tr>{% endfor %}</table></div>
 {% endblock %}

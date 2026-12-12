@@ -6,7 +6,7 @@
 {% for key, label in LEAD_STATUSES.items() %}<a href="/admin/arizalar?status={{ key }}" class="{{ 'on' if current == key }}">{{ label }} ({{ counts.get(key, 0) }})</a>{% endfor %}</div>
 <form class="search" method="get">{% if current %}<input type="hidden" name="status" value="{{ current }}">{% endif %}<input name="q" value="{{ q }}" placeholder="Ism yoki telefon boʻyicha qidirish"><button class="btn sm">Qidirish</button></form>
 {% for l in leads %}<div class="item"><div class="item-head"><h3>{{ l.name }}</h3><span class="tag">{{ LEAD_STATUSES.get(l.status, l.status) }}</span></div>
-<div>📞 <a href="tel:{{ l.phone }}">{{ l.phone }}</a> · 📚 {{ l.course }} · <small class="muted">{{ l.created_at }}</small></div>
+<div>📞 <a href="tel:{{ l.phone }}">{{ l.phone }}</a> · 📚 {{ l.course or '—' }} · <span class="tag">{{ LEAD_SOURCES.get(l.source or '', l.source) }}</span> · <small class="muted">{{ l.created_at }}</small>{% if l.note %}<br><small class="muted">📝 {{ l.note }}</small>{% endif %}</div>
 <form class="inline" method="post" action="/admin/arizalar/{{ l.id }}">{% include "admin/_csrf.html" %}
 <select name="status">{% for key, label in LEAD_STATUSES.items() %}<option value="{{ key }}" {{ 'selected' if l.status == key }}>{{ label }}</option>{% endfor %}</select>
 <input name="note" value="{{ l.note }}" placeholder="Izoh" maxlength="300"><button class="btn sm">Saqlash</button></form>

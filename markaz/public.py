@@ -91,7 +91,7 @@ def lead():
         return jsonify(ok=False, error=_("Maʼlumotlarni qayta ishlashga rozilik bering")), 400
     note = "Sayt: rus tilida" if g.get("lang") == "ru" else ""
     db.insert("leads", {"name": name, "phone": phone, "course": course, "status": "yangi",
-                        "note": note, "created_at": services.now_str()})
+                        "note": note, "source": "sayt", "created_at": services.now_str()})
     services.notify(f"🆕 Yangi ariza{' (RU)' if note else ''}\n👤 {name}\n📞 {phone}\n📚 {course}")
     return jsonify(ok=True)
 

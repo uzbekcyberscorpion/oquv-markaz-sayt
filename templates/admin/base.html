@@ -21,6 +21,10 @@
 <a href="/admin/guruhlar" class="{{ 'on' if ep.startswith('admin.group') or ep in ('admin.attendance', 'admin.grades') }}">👥 Guruhlar</a>
 <a href="/admin/tolovlar" class="{{ 'on' if ep.startswith('admin.payment') }}">💰 Toʻlovlar</a>
 <a href="/admin/qarzdorlar" class="{{ 'on' if ep == 'admin.debtors' }}">⚠️ Qarzdorlar</a>
+<a href="/admin/xarajatlar" class="{{ 'on' if ep.startswith('admin.expense') }}">🧾 Xarajatlar</a>
+<a href="/admin/hisobot" class="{{ 'on' if ep == 'admin.report' }}">📈 Moliya hisoboti</a>
+<b>Avtomatlashtirish</b>
+<a href="/admin/bot" class="{{ 'on' if ep.startswith('admin.bot') }}">🤖 Telegram bot va AI</a>
 <b>Sayt</b>
 {% for key, label in [("kurslar", "📚 Kurslar"), ("ustozlar", "🧑‍🏫 Ustozlar"), ("fikrlar", "⭐ Natijalar"), ("savollar", "❓ Savollar"), ("yangiliklar", "📰 Yangiliklar")] %}
 <a href="/admin/kontent/{{ key }}" class="{{ 'on' if request.view_args and request.view_args.get('kind') == key }}">{{ label }}</a>

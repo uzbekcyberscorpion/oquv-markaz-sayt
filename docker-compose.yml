@@ -27,6 +27,22 @@ services:
       db:
         condition: service_healthy
 
+  # Telegram bot, AI administrator, ertalabki hisobot va eslatmalar
+  worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://markaz:${POSTGRES_PASSWORD}@db:5432/markaz
+    command: ["python", "-m", "markaz.worker"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
