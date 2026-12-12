@@ -15,7 +15,8 @@
 <li>{{ '✅' if chat_on else '❌' }} Admin xabarlari guruhi (CHAT_ID)</li>
 <li>{{ '✅' if ai_key else '❌' }} AI administrator (ANTHROPIC_API_KEY){% if ai_key %} · <small class="muted">{{ ai_model }}</small>{% endif %}</li>
 </ul>
-{% if not (bot_on and ai_key) %}<p class="muted">Kalitlar serverdagi <b>.env</b> faylida yoziladi — qanday olish DEPLOY.md qoʻllanmasining «Telegram bot va AI» boʻlimida. Bot alohida <b>worker</b> jarayonida ishlaydi.</p>{% endif %}
+{% if not (bot_on and ai_key) %}<p class="muted">Kalitlar hosting sozlamalarida (Render: <b>Environment</b>, VPS: <b>.env</b>) yoziladi — qanday olish DEPLOY.md qoʻllanmasining «Telegram bot va AI» boʻlimida.</p>{% endif %}
+{% if not secret_fixed %}<p class="note">⚠️ <b>SECRET_KEY</b> hosting sozlamalarida yozilmagan: har qayta ishga tushganda oʻzgaradi va bot ulanishi uziladi. Uzun tasodifiy satr yozing.</p>{% endif %}
 <p class="muted">Bot nima qiladi:</p>
 <ul class="muted">
 <li>Kurslar, narxlar, manzilni koʻrsatadi va kursga yozib oladi (ariza CRMga tushadi).</li>
@@ -24,6 +25,17 @@
 <li>Qarzdorlarga oyiga bir marta eslatma, darsga kelmaganda ota-onaga xabar yuboradi.</li>
 <li>Har kuni ertalab sizga hisobot yuboradi.</li>
 </ul></div>
+{% if bot_on %}<div class="panel-box"><h2>Botni saytga ulash</h2>
+<p class="muted" style="margin-top:0">Bepul hostingda (Render) bot <b>webhook</b> orqali ishlaydi: Telegram xabarlarni toʻgʻridan-toʻgʻri saytga yuboradi. Oʻz serveringizda (Docker) <b>worker</b> ishlayotgan boʻlsa, bu tugma kerak emas.</p>
+<ul class="status-list"><li>{% if webhook.url %}✅ Ulangan: <small>{{ webhook.url }}</small>{% else %}❌ Webhook ulanmagan{% endif %}</li>
+{% if webhook.last_error_message %}<li>⚠️ Oxirgi xato: <small>{{ webhook.last_error_message }}</small></li>{% endif %}
+{% if webhook.pending_update_count %}<li>⏳ Navbatdagi xabarlar: {{ webhook.pending_update_count }}</li>{% endif %}</ul>
+<form class="inline" method="post" action="/admin/bot/webhook">{% include "admin/_csrf.html" %}<button class="btn sm">🔗 Botni shu saytga ulash</button></form>
+<p class="muted" style="margin-bottom:4px">Manzil: <small>{{ webhook_url }}</small></p>
+<h2 style="margin-top:18px">Avtomatik ishlar uchun cron</h2>
+<p class="muted" style="margin-top:0">Ertalabki hisobot va eslatmalar shu manzil chaqirilganda bajariladi. <b>cron-job.org</b> da bepul hisob oching va shu manzilni <b>har 10 daqiqada</b> chaqiradigan vazifa yarating. Manzilni hech kimga bermang.</p>
+<input readonly value="{{ cron_url }}" onclick="this.select()">
+</div>{% endif %}
 <div class="panel-box"><h2>Ertalabki hisobot namunasi</h2>
 <pre class="report-preview">{{ report_preview }}</pre>
 {% if bot_on and chat_on %}<form class="inline" method="post" action="/admin/bot/hisobot">{% include "admin/_csrf.html" %}<button class="btn sm">✈️ Hozir yuborish</button></form>{% endif %}

@@ -17,6 +17,8 @@ def create_app(test_config=None):
                 template_folder=os.path.join(ROOT, "templates"))
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
+        SECRET_KEY_FIXED=bool(os.environ.get("SECRET_KEY")),
+        CRON_KEY=os.environ.get("CRON_KEY", ""),
         BOT_TOKEN=os.environ.get("BOT_TOKEN", ""),
         CHAT_ID=os.environ.get("CHAT_ID", ""),
         ANTHROPIC_API_KEY=os.environ.get("ANTHROPIC_API_KEY", ""),
@@ -75,7 +77,8 @@ def create_app(test_config=None):
     from .auth import bp as auth_bp
     from .admin import bp as admin_bp
     from .cabinet import bp as cabinet_bp
-    for bp in (public_bp, auth_bp, admin_bp, cabinet_bp):
+    from .hooks import bp as hooks_bp
+    for bp in (public_bp, auth_bp, admin_bp, cabinet_bp, hooks_bp):
         app.register_blueprint(bp)
     app.register_blueprint(public_bp, url_prefix="/ru", name="public_ru")  # rus tilidagi sayt
 
