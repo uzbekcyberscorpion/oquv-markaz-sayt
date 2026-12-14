@@ -13,7 +13,8 @@
 {% set ep = request.endpoint or "" %}
 <aside class="side">
 <a class="brand" href="/">{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
-<nav class="menu">
+<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="panel-menu" aria-label="Barcha boʻlimlar">☰</button>
+<nav class="menu" id="panel-menu">
 {% if user.role == "admin" %}
 <a href="/admin" class="{{ 'on' if ep == 'admin.dashboard' }}">📊 Bosh panel</a>
 <a href="/admin/arizalar" class="{{ 'on' if 'lead' in ep }}">📥 Arizalar</a>

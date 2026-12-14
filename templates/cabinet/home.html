@@ -4,7 +4,7 @@
 {% block body_class %}{% endblock %}
 {% block content %}
 <div class="wrap page-head"><div class="top"><div><h1>Salom, {{ student.full_name.split()[0] }}!</h1><p class="sub">Shaxsiy kabinetingiz</p></div>
-<form method="post" action="/kabinet/chiqish"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">Chiqish</button></form></div>
+<form method="post" action="/kabinet/chiqish" class="plain-form"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">Chiqish</button></form></div>
 {% include "_flash.html" %}
 <div class="stats four">
 <div class="stat"><b class="{{ 'red' if debt > 0 }}">{{ debt|money if debt > 0 else "0" }}</b><span>{{ "qarz" if debt > 0 else "qarz yoʻq ✓" }}</span></div>
