@@ -21,6 +21,7 @@ RU = {
     "Kirish": "Вход",
     "Oʻquvchi kabineti": "Кабинет ученика",
     "Xodimlar uchun": "Для сотрудников",
+    "Ustoz kabineti": "Кабинет преподавателя",
     "Ariza qoldirish": "Оставить заявку",
     "Maxfiylik siyosati": "Политика конфиденциальности",
     "Barcha huquqlar himoyalangan.": "Все права защищены.",

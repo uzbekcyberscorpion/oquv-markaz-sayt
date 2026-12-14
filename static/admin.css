@@ -61,7 +61,7 @@ button.x:hover{color:#d33}
 .grid .card .tag{margin-top:8px;display:inline-block}
 .menu-toggle{display:none}
 @media(max-width:820px){
-  body.panel{grid-template-columns:1fr}
+  body.panel{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   /* Telefonda: ixcham yopishqoq sarlavha — 1-qator: nom, ☰, Chiqish; 2-qator: boʻlimlar tasmasi */
   .side{position:sticky;top:0;z-index:30;height:auto;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 8px;padding:8px 12px 6px;border-right:0;border-bottom:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.05)}
   .side .brand{grid-column:1;grid-row:1;font-size:1.05rem;min-width:0;overflow:hidden;white-space:nowrap;display:flex;gap:5px}

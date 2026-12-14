@@ -2,6 +2,7 @@
 import csv
 import io
 import re
+import secrets
 
 from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
@@ -747,8 +748,11 @@ def _content(kind):
 def content_list(user, kind):
     c = _content(kind)
     rows = db.all(f"SELECT * FROM {c['table']} ORDER BY {c['order']}")
+    cabinets = set()
+    if kind == "ustozlar":
+        cabinets = {r["teacher_id"] for r in db.all("SELECT teacher_id FROM users WHERE role='teacher' AND active=1")}
     return render_template("admin/content_list.html", user=user, c=c, kind=kind, rows=rows,
-                           labels=LABELS, sections=CONTENT)
+                           labels=LABELS, sections=CONTENT, cabinets=cabinets)
 
 
 @bp.route("/kontent/<kind>/yangi", methods=["GET", "POST"])
@@ -786,7 +790,63 @@ def content_form(user, kind, item_id=None):
                 db.insert(c["table"], data)
             flash("Saqlandi", "ok")
             return redirect(url_for("admin.content_list", kind=kind))
-    return render_template("admin/content_form.html", user=user, c=c, kind=kind, item=item or {}, sections=CONTENT)
+    account = teacher_account(item_id) if kind == "ustozlar" and item_id else None
+    return render_template("admin/content_form.html", user=user, c=c, kind=kind, item=item or {}, sections=CONTENT,
+                           account=account)
+
+
+# ---------- Ustoz kabineti: har bir ustozga alohida parol ----------
+PASSWORD_ABC = "abcdefghjkmnpqrstuvwxyz23456789"  # adashtiradigan belgilarsiz (0/o, 1/l/i)
+
+
+def teacher_account(teacher_id):
+    return db.one("SELECT * FROM users WHERE teacher_id=? AND role='teacher' ORDER BY active DESC, id LIMIT 1",
+                  (teacher_id,))
+
+
+@bp.post("/ustozlar/<int:teacher_id>/kabinet")
+@admin_only
+def teacher_cabinet(user, teacher_id):
+    t = db.one("SELECT * FROM teachers WHERE id=?", (teacher_id,)) or abort(404)
+    back = redirect(url_for("admin.content_form", kind="ustozlar", item_id=teacher_id) + "#kabinet")
+    account = teacher_account(teacher_id)
+    action = form("action")
+    if action == "close":
+        if account:
+            db.update("users", account["id"], {"active": 0})
+            flash(f"{t['name']} kabineti yopildi: endi u kira olmaydi.", "ok")
+        return back
+    key = services.phone_key(t["phone"])
+    if len(key) != 9:
+        flash("Avval ustozning telefon raqamini yozing va saqlang: u shu raqam bilan kiradi.", "error")
+        return back
+    for other in db.all("""SELECT t.id, t.name, t.phone FROM teachers t JOIN users u ON u.teacher_id=t.id
+                           WHERE u.active=1 AND u.role='teacher' AND t.id<>?""", (teacher_id,)):
+        if services.phone_key(other["phone"]) == key:
+            flash(f"Bu raqam {other['name']} ustozda ham bor. Har bir ustozning raqami boshqacha boʻlsin.", "error")
+            return back
+    if action == "generate":
+        password = "".join(secrets.choice(PASSWORD_ABC) for _ in range(8))
+    else:
+        password = form("password")
+        if len(password) < 6:
+            flash("Parol kamida 6 ta belgidan iborat boʻlsin", "error")
+            return back
+    data = {"password_hash": generate_password_hash(password), "active": 1, "full_name": t["name"]}
+    if account:
+        db.update("users", account["id"], data)
+    else:
+        username = f"ustoz{teacher_id}"
+        while db.one("SELECT id FROM users WHERE LOWER(username)=?", (username,)):
+            username += "x"
+        db.insert("users", {**data, "username": username, "role": "teacher", "teacher_id": teacher_id,
+                            "created_at": services.now_str()})
+    if action == "generate":
+        flash(f"✅ {t['name']} uchun yangi parol: {password} — uni ustozga bering, keyin bu yerda koʻrinmaydi. "
+              f"Kirish: saytdagi /ustoz sahifasi, telefon {t['phone']} va shu parol.", "ok")
+    else:
+        flash(f"✅ Parol oʻrnatildi. {t['name']} /ustoz sahifasidan telefon {t['phone']} va shu parol bilan kiradi.", "ok")
+    return back
 
 
 @bp.post("/kontent/<kind>/<int:item_id>/ochirish")
@@ -794,6 +854,8 @@ def content_form(user, kind, item_id=None):
 def content_delete(user, kind, item_id):
     c = _content(kind)
     try:
+        if kind == "ustozlar":  # o'chirilgan ustoz kabinetga kira olmasin
+            db.run("UPDATE users SET active=0 WHERE teacher_id=? AND role='teacher'", (item_id,))
         db.run(f"DELETE FROM {c['table']} WHERE id=?", (item_id,))
         flash("Oʻchirildi", "ok")
     except Exception:  # masalan, kursga guruhlar bog'langan bo'lsa

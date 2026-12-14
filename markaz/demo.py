@@ -270,7 +270,7 @@ def refresh_if_needed():
 
 
 # ---------- Faqat ko'rish: demo loginlar hech narsani o'zgartira olmaydi ----------
-ALLOWED_POSTS = ("/admin/login", "/admin/logout", "/kabinet/kirish", "/kabinet/chiqish")
+ALLOWED_POSTS = ("/admin/login", "/admin/logout", "/kabinet/kirish", "/kabinet/chiqish", "/ustoz", "/ustoz/kirish")
 
 
 def guard():
