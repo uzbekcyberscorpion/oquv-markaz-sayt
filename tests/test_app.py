@@ -272,3 +272,42 @@ def test_old_telegram_placeholder_fixed(tmp_path):
         db.db().commit()
     app = create_app(cfg)
     assert 't.me/namuna_academy_bot' in app.test_client().get("/aloqa").get_data(as_text=True)
+
+
+def test_teacher_cabinet_password_and_phone_login(app, client):
+    import re as _re
+    login_admin(client)
+    tid = q(app, "SELECT id FROM teachers ORDER BY id")[0]["id"]
+    page = f"/admin/kontent/ustozlar/{tid}"
+    # telefon yo'q -> parol yaratilmaydi
+    post(client, f"/admin/ustozlar/{tid}/kabinet", {"action": "generate"}, page=page)
+    assert not q(app, "SELECT id FROM users WHERE teacher_id=?", (tid,))
+    with app.app_context():
+        db.run("UPDATE teachers SET phone='+998 90 555 44 33' WHERE id=?", (tid,))
+        db.db().commit()
+    r = post(client, f"/admin/ustozlar/{tid}/kabinet", {"action": "generate"}, page=page)
+    html = client.get(r.headers["Location"]).get_data(as_text=True)
+    password = _re.search(r"yangi parol: ([a-z0-9]{8})", html).group(1)
+    assert "🔑 ochiq" in client.get("/admin/kontent/ustozlar").get_data(as_text=True)
+    # boshqa ustozga xuddi shu raqam bilan kabinet ochilmaydi
+    other = q(app, "SELECT id FROM teachers ORDER BY id")[1]["id"]
+    with app.app_context():
+        db.run("UPDATE teachers SET phone='998905554433' WHERE id=?", (other,))
+        db.db().commit()
+    post(client, f"/admin/ustozlar/{other}/kabinet", {"action": "generate"}, page=f"/admin/kontent/ustozlar/{other}")
+    assert not q(app, "SELECT id FROM users WHERE teacher_id=?", (other,))
+
+    teacher = app.test_client()
+    bad = post(teacher, "/ustoz", {"phone": "90 555 44 33", "password": "notogri"})
+    assert bad.status_code == 200 and "notoʻgʻri" in bad.get_data(as_text=True)
+    ok = post(teacher, "/ustoz", {"phone": "90 555 44 33", "password": password})
+    assert ok.status_code == 302 and ok.headers["Location"].endswith("/admin/mening-guruhlarim")
+    assert teacher.get("/admin/mening-guruhlarim").status_code == 200
+    assert teacher.get("/admin").status_code == 403
+    # rahbar parolni o'zi yozadi; telefon bilan xodimlar sahifasidan ham kirish mumkin
+    post(client, f"/admin/ustozlar/{tid}/kabinet", {"action": "set", "password": "yangi123"}, page=page)
+    t2 = app.test_client()
+    assert post(t2, "/admin/login", {"username": "+998905554433", "password": "yangi123"}).status_code == 302
+    # kabinet yopilsa kira olmaydi
+    post(client, f"/admin/ustozlar/{tid}/kabinet", {"action": "close"}, page=page)
+    assert post(app.test_client(), "/ustoz", {"phone": "905554433", "password": "yangi123"}).status_code == 200

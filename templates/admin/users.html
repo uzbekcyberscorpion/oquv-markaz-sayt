@@ -2,7 +2,7 @@
 {% block title %}Foydalanuvchilar{% endblock %}
 {% block content %}
 <div class="top"><h1>Foydalanuvchilar</h1></div>
-<p class="muted">Ustozlar oʻz login-paroli bilan kirib, faqat oʻz guruhlarida davomat va baho qoʻyadi.</p>
+<p class="muted">Ustozlarga parolni qulayroq yoʻl bilan berish: <a href="/admin/kontent/ustozlar">Ustozlar</a> → ustozni tanlang → «🔑 Ustoz kabineti». Ustoz <b>/ustoz</b> sahifasidan telefon raqami va oʻz paroli bilan kirib, faqat oʻz guruhlarida davomat va baho qoʻyadi.</p>
 <div class="scroll"><table class="tbl"><tr><th>Login</th><th>Ism</th><th>Rol</th><th>Ustoz profili</th><th>Holat</th><th></th></tr>
 {% for u in rows %}<tr class="{{ 'dim' if not u.active }}"><td><b>{{ u.username }}</b></td><td>{{ u.full_name }}</td><td>{{ "Admin" if u.role == "admin" else "Ustoz" }}</td><td>{{ u.teacher_name or '—' }}</td><td>{{ "Faol" if u.active else "Oʻchirilgan" }}</td>
 <td><form class="inline" method="post" action="/admin/foydalanuvchilar/{{ u.id }}">{% include "admin/_csrf.html" %}

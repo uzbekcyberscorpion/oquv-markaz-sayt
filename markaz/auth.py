@@ -57,6 +57,26 @@ def _safe_next(target, default):
     return target if target and target.startswith("/") and not target.startswith("//") else default
 
 
+def teacher_by_phone(phone, password):
+    """Ustoz: telefon raqami (ustoz profilidagi) va o'z paroli bilan."""
+    key = services.phone_key(phone)
+    if len(key) != 9:
+        return None
+    rows = db.all("""SELECT u.*, t.phone AS teacher_phone FROM users u JOIN teachers t ON t.id=u.teacher_id
+                     WHERE u.role='teacher' AND u.active=1 AND t.phone <> ''""")
+    for u in rows:
+        if services.phone_key(u["teacher_phone"]) == key and check_password_hash(u["password_hash"], password):
+            return u
+    return None
+
+
+def _staff_login(user):
+    session.clear()
+    session["user_id"] = user["id"]
+    default = url_for("admin.dashboard") if user["role"] == "admin" else url_for("admin.my_groups")
+    return redirect(_safe_next(request.args.get("next"), default))
+
+
 @bp.route("/admin/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -65,21 +85,43 @@ def login():
             flash("Juda koʻp urinish. 10 daqiqadan keyin qayta urinib koʻring.", "error")
             return render_template("auth/login.html", kind="staff"), 429
         username = request.form.get("username", "").strip().lower() or "admin"
+        password = request.form.get("password", "")
         user = db.one("SELECT * FROM users WHERE LOWER(username)=? AND active=1", (username,))
-        if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
-            session.clear()
-            session["user_id"] = user["id"]
-            default = url_for("admin.dashboard") if user["role"] == "admin" else url_for("admin.my_groups")
-            return redirect(_safe_next(request.args.get("next"), default))
+        if user and check_password_hash(user["password_hash"], password):
+            return _staff_login(user)
+        if len(services.digits(username)) >= 9:  # login o'rniga telefon raqam yozilgan bo'lsa
+            user = teacher_by_phone(username, password)
+            if user:
+                return _staff_login(user)
         _fail(key)
         flash("Login yoki parol notoʻgʻri", "error")
     return render_template("auth/login.html", kind="staff")
 
 
+@bp.route("/ustoz", methods=["GET", "POST"])
+@bp.route("/ustoz/kirish", methods=["GET", "POST"])
+def teacher_login():
+    user = current_user()
+    if request.method == "GET" and user:
+        return redirect(url_for("admin.dashboard") if user["role"] == "admin" else url_for("admin.my_groups"))
+    if request.method == "POST":
+        key = "teacher:" + (request.remote_addr or "")
+        if _too_many(key):
+            flash("Juda koʻp urinish. 10 daqiqadan keyin qayta urinib koʻring.", "error")
+            return render_template("auth/login.html", kind="teacher"), 429
+        user = teacher_by_phone(request.form.get("phone", ""), request.form.get("password", ""))
+        if user:
+            return _staff_login(user)
+        _fail(key)
+        flash("Telefon raqam yoki parol notoʻgʻri. Parolni markaz rahbaridan oling.", "error")
+    return render_template("auth/login.html", kind="teacher")
+
+
 @bp.post("/admin/logout")
 def logout():
+    user = current_user()
     session.clear()
-    return redirect(url_for("auth.login"))
+    return redirect(url_for("auth.teacher_login" if user and user["role"] == "teacher" else "auth.login"))
 
 
 @bp.route("/kabinet/kirish", methods=["GET", "POST"])

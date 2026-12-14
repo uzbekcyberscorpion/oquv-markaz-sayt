@@ -21,6 +21,7 @@ EN = {
     "Kirish": "Sign in",
     "Oʻquvchi kabineti": "Student account",
     "Xodimlar uchun": "For staff",
+    "Ustoz kabineti": "Teacher account",
     "Ariza qoldirish": "Send a request",
     "Maxfiylik siyosati": "Privacy policy",
     "Barcha huquqlar himoyalangan.": "All rights reserved.",
