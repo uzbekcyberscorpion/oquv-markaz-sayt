@@ -8,6 +8,7 @@ Yoqish: hostingda DEMO_MODE=1. Shunda:
 - saytning tepasida "bu namuna sayt" degan yozuv chiqadi.
 """
 import random
+import re
 from datetime import timedelta
 
 from flask import current_app
@@ -69,6 +70,11 @@ def enabled():
     return bool(current_app.config.get("DEMO_MODE"))
 
 
+def editable():
+    """Demo rejimida o'zgartirish yoqilganmi (admin paneldagi tugma bilan almashtiriladi)."""
+    return enabled() and services.get_settings().get("demo_editable", "1") == "1"
+
+
 def is_demo_user(user):
     return enabled() and bool(user) and user.get("username") in DEMO_USERS
 
@@ -96,7 +102,8 @@ def _wipe():
                   "expenses", "tg_chats"):
         db.run(f"DELETE FROM {table}")
     db.run("DELETE FROM sent_log WHERE key NOT LIKE ?", ("demo-load:%",))
-    db.run("DELETE FROM users WHERE username IN (?, ?)", DEMO_USERS)
+    # demo loginlar va sinov paytida yaratilgan ustoz hisoblari (o'chirilgan ustozlarga bog'lanib qolmasin)
+    db.run("DELETE FROM users WHERE username IN (?, ?) OR role=?", (*DEMO_USERS, "teacher"))
     db.run("DELETE FROM courses")
     db.run("DELETE FROM teachers")
 
@@ -269,14 +276,43 @@ def refresh_if_needed():
     return False
 
 
-# ---------- Faqat ko'rish: demo loginlar hech narsani o'zgartira olmaydi ----------
+# ---------- Demo loginlar: faqat ko'rish yoki to'liq sinash (admin paneldagi tugma) ----------
 ALLOWED_POSTS = ("/admin/login", "/admin/logout", "/kabinet/kirish", "/kabinet/chiqish", "/ustoz", "/ustoz/kirish",
                  "/teachers/login", "/teachers/chiqish")
+
+
+def _touches_demo_login(path, session):
+    """O'zgartirish yoqilgan bo'lsa ham: hammaga umumiy demo loginlarning paroli o'zgarmasin,
+    aks holda boshqa mijozlar kira olmay qoladi."""
+    m = re.fullmatch(r"/admin/foydalanuvchilar/(\d+)", path)
+    if m:
+        return bool(db.one("SELECT id FROM users WHERE id=? AND username IN (?, ?)", (int(m.group(1)), *DEMO_USERS)))
+    m = re.fullmatch(r"/admin/ustozlar/(\d+)/kabinet", path)
+    if m:
+        return bool(db.one("SELECT id FROM users WHERE teacher_id=? AND username IN (?, ?)",
+                           (int(m.group(1)), *DEMO_USERS)))
+    m = re.fullmatch(r"/admin/oquvchilar/(\d+)/(parol|ochirish)", path)
+    if m:
+        s = db.one("SELECT phone FROM students WHERE id=?", (int(m.group(1)),))
+        return bool(s) and services.phone_key(s["phone"]) == services.phone_key(STUDENT_PHONE)
+    if path == "/teachers/parol":
+        uid = session.get("teacher_uid")
+        return bool(uid and db.one("SELECT id FROM users WHERE id=? AND username IN (?, ?)", (uid, *DEMO_USERS)))
+    if path == "/kabinet/parol":
+        sid = session.get("student_id")
+        s = db.one("SELECT phone FROM students WHERE id=?", (sid,)) if sid else None
+        return bool(s) and services.phone_key(s["phone"]) == services.phone_key(STUDENT_PHONE)
+    return False
 
 
 def guard():
     from flask import flash, redirect, request, session
     if not enabled() or request.method != "POST" or request.path in ALLOWED_POSTS:
+        return None
+    if _touches_demo_login(request.path, session):
+        flash("Demo loginlarning parolini oʻzgartirib boʻlmaydi — ular hamma uchun umumiy.", "error")
+        return redirect(request.referrer or request.path)
+    if editable():
         return None
     if request.path.startswith(("/admin", "/teachers")):
         uid = session.get("teacher_uid" if request.path.startswith("/teachers") else "user_id")
@@ -293,5 +329,5 @@ def guard():
 def context():
     if not enabled():
         return {"on": False}
-    return {"on": True, "password": password(), "student_phone": STUDENT_PHONE,
+    return {"on": True, "editable": editable(), "password": password(), "student_phone": STUDENT_PHONE,
             "contact": (current_app.config.get("DEMO_CONTACT") or "").lstrip("@")}

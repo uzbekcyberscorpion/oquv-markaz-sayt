@@ -4,7 +4,7 @@ import io
 import re
 import secrets
 
-from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash
 
 from . import ai, bot, db, demo, hooks, jobs, lessons, services
@@ -62,8 +62,24 @@ def dashboard(user):
 def demo_reload(user):
     if not demo.enabled():
         abort(404)
+    was_demo = user["username"] in demo.DEMO_USERS
     demo.load()
-    flash("Namunaviy maʼlumotlar qaytadan yaratildi", "ok")
+    if was_demo:  # demo login qayta yaratildi (yangi id) — sessiya uzilmasin
+        session["user_id"] = db.one("SELECT id FROM users WHERE username=?", (user["username"],))["id"]
+    flash("Namunaviy maʼlumotlar asl holiga qaytarildi", "ok")
+    return redirect(url_for("admin.dashboard"))
+
+
+@bp.post("/demo/rejim")
+@admin_only
+def demo_mode(user):
+    """Demo loginlar uchun o'zgartirishni yoqish/o'chirish (faqat haqiqiy admin)."""
+    if not demo.enabled() or user["username"] in demo.DEMO_USERS:
+        abort(404)
+    on = form("editable") == "1"
+    services.save_setting("demo_editable", "1" if on else "0")
+    flash("Demo: oʻzgartirish yoqildi — hamma narsani sinab koʻrish mumkin" if on
+          else "Demo: faqat koʻrish rejimi yoqildi", "ok")
     return redirect(url_for("admin.dashboard"))
 
 
