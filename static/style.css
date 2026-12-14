@@ -306,6 +306,19 @@ label.consent input{width:18px;height:18px;flex:none;margin-top:2px;accent-color
 label.consent a{color:var(--accent)}
 .lang-switch{display:inline-grid;place-items:center;min-width:44px;height:40px;padding:0 10px;border-radius:12px;border:1.5px solid var(--border);font-weight:800;font-size:.85rem;text-decoration:none;color:var(--text);transition:border-color .15s,color .15s}
 .lang-switch:hover{border-color:var(--accent);color:var(--accent)}
+/* Til tanlash: bayroqli ixcham ochiluvchi roʻyxat */
+.lang-menu{position:relative}
+.lang-menu summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px;border-radius:12px;border:1.5px solid var(--border);font-weight:800;font-size:.82rem;cursor:pointer;user-select:none;transition:border-color .15s,color .15s}
+.lang-menu summary::-webkit-details-marker{display:none}
+.lang-menu summary:hover,.lang-menu[open] summary{border-color:var(--accent);color:var(--accent)}
+.lang-menu img{width:20px;height:14px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.08);flex:none;object-fit:cover}
+.lang-menu .caret{width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.6;transition:transform .15s}
+.lang-menu[open] .caret{transform:translateY(1px) rotate(225deg)}
+.lang-list{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:158px;display:grid;gap:2px;padding:6px;background:var(--bg);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+.lang-list a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--text);font-weight:600;font-size:.92rem}
+.lang-list a:hover{background:var(--surface)}
+.lang-list a.on{background:var(--surface);color:var(--accent)}
+.lang-list a.on::after{content:"✓";margin-left:auto;font-weight:800}
 .legal h2{font-size:1.25rem;margin:28px 0 8px}
 .legal ul{padding-left:20px;color:var(--text)}
 .legal li{margin-bottom:6px}
@@ -317,3 +330,23 @@ label.consent a{color:var(--accent)}
 .demo-bar a{color:#ffd56b;font-weight:600;text-decoration:none;white-space:nowrap}
 .demo-bar a:hover{text-decoration:underline}
 .demo-hint{background:var(--bg);border:1px dashed var(--accent);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:.92rem}
+
+/* ===================== Yangi yil bezagi ===================== */
+/* Sarlavha ostida osilgan chiroqchalar: bosish va oʻqishga xalaqit bermaydi (pointer-events:none) */
+.garland{position:absolute;left:0;right:0;top:100%;height:30px;display:flex;overflow:hidden;pointer-events:none;z-index:-1}
+.garland span{position:relative;flex:1 0 64px;height:14px;border-bottom:1.5px solid #3d4a3f;border-radius:0 0 50% 50%/0 0 100% 100%;margin-top:-6px}
+.garland span::before{content:"";position:absolute;left:calc(50% - 2.5px);bottom:-5px;width:5px;height:5px;border-radius:1px;background:#3d4a3f}
+.garland span::after{content:"";position:absolute;left:calc(50% - 4.5px);bottom:-17px;width:9px;height:13px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c,#ff4d5e);box-shadow:0 0 8px 2px var(--c,#ff4d5e);animation:twinkle 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.garland span:nth-child(5n+1){--c:#ff4d5e;--d:0s}
+.garland span:nth-child(5n+2){--c:#ffd23f;--d:.5s}
+.garland span:nth-child(5n+3){--c:#3ddc84;--d:1s}
+.garland span:nth-child(5n+4){--c:#4da3ff;--d:1.5s}
+.garland span:nth-child(5n+5){--c:#ff7ad9;--d:.8s}
+.garland span:nth-child(even)::after{animation-duration:3.1s}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.1)}50%{opacity:.45;filter:brightness(.8);box-shadow:0 0 3px 0 var(--c,#ff4d5e)}}
+/* Yogʻayotgan qor: butun ekran ustida, lekin hech narsani toʻsmaydi */
+.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+@media (prefers-color-scheme: dark){.garland span{border-bottom-color:#8a9a8c}.garland span::before{background:#8a9a8c}}
+@media (prefers-reduced-motion: reduce){.garland span::after{animation:none}.snow{display:none}}
+@media(max-width:640px){.garland span{flex-basis:52px}.garland span::after{width:8px;height:11px;bottom:-15px}}
+@media(max-width:400px){.lang-menu summary{padding:0 8px;gap:5px}.lang-menu .caret{display:none}.header-actions{gap:8px}}

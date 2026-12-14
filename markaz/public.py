@@ -1,7 +1,7 @@
 """Ochiq sayt sahifalari va ariza API."""
 from flask import Blueprint, Response, abort, current_app, g, jsonify, render_template, request, url_for
 
-from . import db, services
+from . import db, i18n, services
 from .i18n import gettext as _
 
 bp = Blueprint("public", __name__)
@@ -12,7 +12,7 @@ def active_courses():
 
 
 def schedule():
-    return db.all("""SELECT g.*, c.title AS course_title, c.title_ru AS course_title_ru, c.slug AS course_slug, t.name AS teacher_name
+    return db.all("""SELECT g.*, c.title AS course_title, c.title_ru AS course_title_ru, c.title_en AS course_title_en, c.slug AS course_slug, t.name AS teacher_name
                      FROM class_groups g LEFT JOIN courses c ON c.id=g.course_id
                      LEFT JOIN teachers t ON t.id=g.teacher_id
                      WHERE g.status='active' ORDER BY c.sort, g.id""")
@@ -89,10 +89,11 @@ def lead():
         return jsonify(ok=False, error=_("Ism va telefon raqamni toʻgʻri kiriting")), 400
     if str(data.get("consent", "")).lower() not in ("1", "true", "on", "yes"):
         return jsonify(ok=False, error=_("Maʼlumotlarni qayta ishlashga rozilik bering")), 400
-    note = "Sayt: rus tilida" if g.get("lang") == "ru" else ""
+    note = {"ru": "Sayt: rus tilida", "en": "Sayt: ingliz tilida"}.get(g.get("lang"), "")
+    tag = {"ru": " (RU)", "en": " (EN)"}.get(g.get("lang"), "")
     db.insert("leads", {"name": name, "phone": phone, "course": course, "status": "yangi",
                         "note": note, "source": "sayt", "created_at": services.now_str()})
-    services.notify(f"🆕 Yangi ariza{' (RU)' if note else ''}\n👤 {name}\n📞 {phone}\n📚 {course}")
+    services.notify(f"🆕 Yangi ariza{tag}\n👤 {name}\n📞 {phone}\n📚 {course}")
     return jsonify(ok=True)
 
 
@@ -117,7 +118,7 @@ def _base():
 
 
 def _only_main_site():
-    if request.blueprint == "public_ru":  # /ru/robots.txt kabi nusxalar kerak emas
+    if request.blueprint in ("public_ru", "public_en"):  # /ru/robots.txt kabi nusxalar kerak emas
         abort(404)
 
 
@@ -138,10 +139,9 @@ def sitemap():
     base = _base()
     urls = ""
     for p in paths:
-        ru = "/ru" + p if p != "/" else "/ru/"
-        alt = (f'<xhtml:link rel="alternate" hreflang="uz" href="{base}{p}"/>'
-               f'<xhtml:link rel="alternate" hreflang="ru" href="{base}{ru}"/>')
-        urls += f"<url><loc>{base}{p}</loc>{alt}</url><url><loc>{base}{ru}</loc>{alt}</url>"
+        versions = i18n.alt_paths(p)
+        alt = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{base}{v}"/>' for code, v in versions.items())
+        urls += "".join(f"<url><loc>{base}{v}</loc>{alt}</url>" for v in versions.values())
     xml = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
            f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>')
     return Response(xml, mimetype="application/xml")

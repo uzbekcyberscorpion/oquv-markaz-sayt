@@ -25,6 +25,7 @@ def create_app(test_config=None):
         DEMO_CONTACT=os.environ.get("DEMO_CONTACT", ""),
         BOT_TOKEN=os.environ.get("BOT_TOKEN", ""),
         CHAT_ID=os.environ.get("CHAT_ID", ""),
+        ADMIN_BOT_TOKEN=os.environ.get("ADMIN_BOT_TOKEN", ""),  # ixtiyoriy: hisobotlar uchun alohida bot
         ANTHROPIC_API_KEY=os.environ.get("ANTHROPIC_API_KEY", ""),
         AI_MODEL=os.environ.get("AI_MODEL", "claude-opus-5-5"),
         AI_EFFORT=os.environ.get("AI_EFFORT", "low"),
@@ -47,11 +48,11 @@ def create_app(test_config=None):
 
     @app.before_request
     def set_lang():
-        g.lang = "ru" if request.path == "/ru" or request.path.startswith("/ru/") else "uz"
+        g.lang = i18n.lang_of(request.path)
 
     @app.before_request
     def csrf_protect():
-        if request.method == "POST" and not request.path.startswith(("/api/", "/ru/api/")):
+        if request.method == "POST" and not request.path.startswith(("/api/", "/ru/api/", "/en/api/")):
             token = session.get("csrf")
             if not token or token != request.form.get("csrf"):
                 abort(400, "Sahifa eskirgan. Qaytadan urinib koʻring.")
@@ -66,10 +67,11 @@ def create_app(test_config=None):
     @app.context_processor
     def inject():
         lang = g.get("lang", "uz")
-        return {"csrf_token": csrf_token, "site": services.get_settings(),
+        site = services.get_settings()
+        return {"csrf_token": csrf_token, "site": site, "festive": services.festive_on(site),
                 "LEAD_STATUSES": services.LEAD_STATUSES, "PAY_METHODS": services.PAY_METHODS,
                 "LEAD_SOURCES": services.LEAD_SOURCES, "EXPENSE_CATEGORIES": services.EXPENSE_CATEGORIES,
-                "_": i18n.gettext, "lang": lang, "L": "/ru" if lang == "ru" else "",
+                "_": i18n.gettext, "lang": lang, "L": i18n.PREFIX.get(lang, ""), "LANG_NAMES": i18n.NAMES,
                 "alt_paths": i18n.alt_paths(request.path), "demo": demo.context()}
 
     app.jinja_env.filters["money"] = services.money
@@ -87,6 +89,7 @@ def create_app(test_config=None):
     for bp in (public_bp, auth_bp, admin_bp, cabinet_bp, hooks_bp):
         app.register_blueprint(bp)
     app.register_blueprint(public_bp, url_prefix="/ru", name="public_ru")  # rus tilidagi sayt
+    app.register_blueprint(public_bp, url_prefix="/en", name="public_en")  # ingliz tilidagi sayt
 
     with app.app_context():
         db.init_db()
@@ -103,8 +106,11 @@ def bootstrap(app):
             db.insert("users", {"username": "admin", "password_hash": generate_password_hash(password),
                                 "role": "admin", "full_name": "Administrator",
                                 "created_at": services.now_str()})
-    from .seed import fill_russian, seed_content
+    from .seed import fill_english, fill_russian, seed_content
     if not db.scalar("SELECT COUNT(*) AS n FROM courses"):
         seed_content()
     fill_russian()
+    fill_english()
+    # Eski namunaviy Telegram manzili (kanal yo'q edi) -> markaz boti
+    db.run("UPDATE settings SET value=? WHERE key=? AND value=?", ("namuna_academy_bot", "telegram", "namuna_academy"))
     demo.refresh_if_needed()

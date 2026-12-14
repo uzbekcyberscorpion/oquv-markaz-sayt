@@ -13,6 +13,7 @@
 {% if public_page %}
 <link rel="alternate" hreflang="uz" href="{{ base_url }}{{ alt_paths.uz }}">
 <link rel="alternate" hreflang="ru" href="{{ base_url }}{{ alt_paths.ru }}">
+<link rel="alternate" hreflang="en" href="{{ base_url }}{{ alt_paths.en }}">
 <link rel="alternate" hreflang="x-default" href="{{ base_url }}{{ alt_paths.uz }}">
 {% endif %}
 <meta property="og:site_name" content="{{ site.center_name }}">
@@ -20,7 +21,7 @@
 <meta property="og:description" content="{{ self.description() }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ canonical }}">
-<meta property="og:locale" content="{{ 'ru_RU' if lang == 'ru' else 'uz_UZ' }}">
+<meta property="og:locale" content="{{ {'ru': 'ru_RU', 'en': 'en_US'}.get(lang, 'uz_UZ') }}">
 <meta name="theme-color" content="#3b5bfd">
 {% if site.google_verification %}<meta name="google-site-verification" content="{{ site.google_verification }}">{% endif %}
 {% if site.yandex_verification %}<meta name="yandex-verification" content="{{ site.yandex_verification }}">{% endif %}
@@ -48,7 +49,7 @@
 {% endif %}
 {% block head %}{% endblock %}
 </head>
-<body class="{% block body_class %}has-bar{% endblock %}"{% if site.yandex_metrika %} data-ym="{{ site.yandex_metrika }}"{% endif %}>
+<body class="{% block body_class %}has-bar{% endblock %}{% if festive %} festive{% endif %}"{% if site.yandex_metrika %} data-ym="{{ site.yandex_metrika }}"{% endif %}>
 <a class="skip" href="#main">{{ _("Asosiy qismga oʻtish") }}</a>
 {% if demo.on %}<div class="demo-bar">🧪 {{ _("Bu namuna sayt: oʻquv markazlar uchun tizim namoyishi.") }} <a href="/admin/login">{{ _("Admin panelni koʻrish") }} →</a>{% if demo.contact %} · <a href="https://t.me/{{ demo.contact }}" target="_blank" rel="noopener">{{ _("Oʻz markazingizga buyurtma") }}: @{{ demo.contact }}</a>{% endif %}</div>{% endif %}
 <header class="site-header" id="top"><div class="wrap bar">
@@ -61,11 +62,13 @@
 </nav>
 <div class="header-actions">
 <a class="header-phone" href="tel:{{ site.phone|replace(' ', '') }}">📞 {{ site.phone }}</a>
-{% if public_page %}<a class="lang-switch" href="{{ alt_paths.ru if lang == 'uz' else alt_paths.uz }}" hreflang="{{ 'ru' if lang == 'uz' else 'uz' }}" title="{{ 'Русский' if lang == 'uz' else 'Oʻzbekcha' }}">{{ "RU" if lang == "uz" else "UZ" }}</a>{% endif %}
+{% if public_page %}<details class="lang-menu"><summary aria-label="{{ _('Til') }}: {{ LANG_NAMES[lang] }}"><img src="/flags/{{ lang }}.svg" alt="" width="20" height="14">{{ lang|upper }}<i class="caret" aria-hidden="true"></i></summary>
+<div class="lang-list">{% for code, name in LANG_NAMES.items() %}<a href="{{ alt_paths[code] }}" hreflang="{{ code }}" lang="{{ code }}"{% if code == lang %} class="on" aria-current="true"{% endif %}><img src="/flags/{{ code }}.svg" alt="" width="20" height="14">{{ name }}</a>{% endfor %}</div></details>{% endif %}
 <a class="btn sm" href="{{ L }}/aloqa#ariza">{{ _("Bepul darsga yozilish") }}</a>
 <button class="burger" type="button" aria-label="{{ _('Menyu') }}" aria-controls="nav" aria-expanded="false"><span></span></button>
 </div>
-</div></header>
+</div>{% if festive %}<div class="garland" aria-hidden="true">{% for _i in range(40) %}<span></span>{% endfor %}</div>{% endif %}</header>
+{% if festive %}<canvas class="snow" aria-hidden="true"></canvas>{% endif %}
 <main id="main">{% block content %}{% endblock %}</main>
 <footer class="site-footer"><div class="wrap foot">
 <div><a class="brand" href="{{ L }}/"><i class="logo">🎓</i>{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>

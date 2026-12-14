@@ -37,7 +37,7 @@ def daily_report(day=None):
 
 
 def send_daily_report(day=None):
-    services.notify(daily_report(day))
+    return services.notify(daily_report(day))
 
 
 def debt_reminders(month=None):

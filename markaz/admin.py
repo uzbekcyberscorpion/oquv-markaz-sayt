@@ -467,12 +467,20 @@ def bot_settings(user):
              "linked": db.scalar("SELECT COUNT(*) AS n FROM tg_chats WHERE phone<>''"),
              "leads": db.scalar("SELECT COUNT(*) AS n FROM leads WHERE source IN ('telegram', 'ai')"),
              "ai_leads": db.scalar("SELECT COUNT(*) AS n FROM leads WHERE source='ai'")}
-    webhook = hooks.webhook_info() if cfg.get("BOT_TOKEN") and not cfg.get("TESTING") else {}
+    live = not cfg.get("TESTING")
+    webhook = hooks.webhook_info() if cfg.get("BOT_TOKEN") and live else {}
+    names = {}  # botlarning @username lari (Telegram'dan)
+    for key in ("BOT_TOKEN", "ADMIN_BOT_TOKEN"):
+        if cfg.get(key) and live:
+            me = services.tg_api("getMe", {}, timeout=5, token=cfg[key]) or {}
+            names[key] = (me.get("result") or {}).get("username", "")
     return render_template("admin/bot.html", user=user, fields=BOT_SETTINGS, stats=stats,
                            webhook=webhook, webhook_url=hooks.base_url() + "/api/telegram",
                            cron_url=hooks.base_url() + "/api/cron?key=" + hooks.cron_key(),
                            secret_fixed=cfg.get("SECRET_KEY_FIXED") or cfg.get("TESTING"),
                            bot_on=bool(cfg.get("BOT_TOKEN")), chat_on=bool(cfg.get("CHAT_ID")),
+                           admin_bot_on=bool(cfg.get("ADMIN_BOT_TOKEN")), names=names,
+                           report_on=bool(services.admin_bot_token() and cfg.get("CHAT_ID")),
                            ai_key=bool(cfg.get("ANTHROPIC_API_KEY")), ai_model=cfg.get("AI_MODEL"),
                            report_preview=jobs.daily_report())
 
@@ -494,11 +502,15 @@ def bot_webhook(user):
 @bp.post("/bot/hisobot")
 @admin_only
 def bot_send_report(user):
-    if not current_app.config.get("BOT_TOKEN") or not current_app.config.get("CHAT_ID"):
-        flash("BOT_TOKEN va CHAT_ID .env faylida yozilmagan", "error")
+    if not services.admin_bot_token() or not current_app.config.get("CHAT_ID"):
+        flash("ADMIN_BOT_TOKEN (yoki BOT_TOKEN) va CHAT_ID hosting sozlamalarida yozilmagan", "error")
     else:
-        jobs.send_daily_report()
-        flash("Hisobot Telegram'ga yuborildi", "ok")
+        res = jobs.send_daily_report() or {}
+        if res.get("ok") or current_app.config.get("TESTING"):
+            flash("Hisobot Telegram'ga yuborildi", "ok")
+        else:
+            flash("Telegram rad etdi: " + (res.get("description") or "javob yoʻq")
+                  + ". Hisobot botiga Telegram'da /start yozganingizni va CHAT_ID toʻgʻriligini tekshiring.", "error")
     return redirect(url_for("admin.bot_settings"))
 
 
@@ -716,6 +728,11 @@ CONTENT = {
                                ("published", "Eʼlon qilingan", "bool"),
                                ("title_ru", "🇷🇺 Sarlavha (rus tilida)", "text"), ("body_ru", "🇷🇺 Matn", "textarea")]},
 }
+# Har bir 🇷🇺 maydonning 🇬🇧 inglizcha jufti (title_ru -> title_en)
+for _spec in CONTENT.values():
+    _spec["fields"] += [(key[:-3] + "_en", label.replace("🇷🇺", "🇬🇧").replace("rus tilida", "ingliz tilida"), kind)
+                        for key, label, kind in _spec["fields"] if key.endswith("_ru")]
+
 LABELS = {"title": "Nomi", "duration": "Davomiyligi", "price": "Narx", "active": "Saytda", "name": "Ism",
           "subject": "Fan", "experience": "Tajriba", "result": "Natija", "question": "Savol",
           "created_at": "Sana", "published": "Eʼlon"}
@@ -795,11 +812,16 @@ SETTINGS_FIELDS = [
     ("map_embed", "Google/Yandex xarita havolasi (iframe src)"),
     ("hero_title_ru", "🇷🇺 Bosh sahifa sarlavhasi (rus tilida)"), ("hero_text_ru", "🇷🇺 Bosh sahifa matni"),
     ("stat_years_ru", "🇷🇺 Raqam: tajriba (masalan, 5 лет)"), ("address_ru", "🇷🇺 Manzil"), ("work_hours_ru", "🇷🇺 Ish vaqti"),
+    ("hero_title_en", "🇬🇧 Bosh sahifa sarlavhasi (ingliz tilida)"), ("hero_text_en", "🇬🇧 Bosh sahifa matni"),
+    ("stat_years_en", "🇬🇧 Raqam: tajriba (masalan, 5 years)"), ("address_en", "🇬🇧 Manzil"), ("work_hours_en", "🇬🇧 Ish vaqti"),
+    ("festive", "🎄 Yangi yil bezagi (qor va chiroqlar)"),
     ("google_verification", "Google Search Console tasdiqlash kodi"),
     ("yandex_verification", "Yandex Webmaster tasdiqlash kodi"),
     ("yandex_metrika", "Yandex Metrika hisoblagich raqami"),
     ("google_analytics", "Google Analytics ID (G-XXXXXXX)"),
 ]
+
+FESTIVE_MODES = {"auto": "Avtomatik (10-dekabr — 14-yanvar)", "on": "Doim yoqilgan", "off": "Oʻchirilgan"}
 
 # Saytga skript sifatida qo'yiladigan sozlamalar faqat xavfsiz formatda qabul qilinadi
 SETTINGS_FORMATS = {
@@ -832,6 +854,8 @@ def settings(user):
             value = form(key)[:1000]
             if key == "map_embed" and value and not value.startswith("https://"):
                 value = ""
+            if key == "festive" and value not in FESTIVE_MODES:
+                value = "auto"
             if key in SETTINGS_FORMATS and value:
                 value = _clean_code(key, value)
                 if not re.fullmatch(SETTINGS_FORMATS[key], value):
@@ -840,7 +864,7 @@ def settings(user):
             services.save_setting(key, value.lstrip("@") if key in ("telegram", "instagram") else value)
         flash("Sozlamalar saqlandi", "ok")
         return redirect(url_for("admin.settings"))
-    return render_template("admin/settings.html", user=user, fields=SETTINGS_FIELDS)
+    return render_template("admin/settings.html", user=user, fields=SETTINGS_FIELDS, festive_modes=FESTIVE_MODES)
 
 
 # ---------- Foydalanuvchilar ----------

@@ -22,7 +22,8 @@ def client(app):
 def sent(monkeypatch):
     """Telegramga yuborilgan xabarlarni ushlab qoladi."""
     box = []
-    monkeypatch.setattr(services, "tg_send", lambda chat_id, text, kb=None: box.append((str(chat_id), text, kb)))
+    monkeypatch.setattr(services, "tg_send",
+                        lambda chat_id, text, kb=None, token=None: box.append((str(chat_id), text, kb)))
     return box
 
 
@@ -266,3 +267,17 @@ def test_telegram_webhook_and_cron(app, client, sent, monkeypatch):
 
 def test_webhook_disabled_without_token(client):
     assert client.post("/api/telegram", json={}).status_code == 404
+
+
+def test_reports_go_through_admin_bot(app, monkeypatch):
+    """ADMIN_BOT_TOKEN bo'lsa: hisobot va bildirishnomalar alohida botdan, mijozlarga javob asosiy botdan."""
+    calls = []
+    monkeypatch.setattr(services, "tg_api", lambda method, payload, timeout=10, token=None:
+                        calls.append((payload.get("chat_id"), token or "CLIENT")) or {"ok": True})
+    app.config.update(TESTING=False, BOT_TOKEN="CLIENT", ADMIN_BOT_TOKEN="ADMIN", CHAT_ID="42")
+    with app.test_request_context():
+        services.notify("Kunlik hisobot")
+        services.tg_send("777", "Salom, mijoz")
+        app.config["ADMIN_BOT_TOKEN"] = ""
+        services.notify("Yangi ariza")
+    assert calls == [("42", "ADMIN"), ("777", "CLIENT"), ("42", "CLIENT")]

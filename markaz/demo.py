@@ -22,15 +22,18 @@ EXTRA_COURSES = [  # seed.COURSES ga qo'shimcha
     ("rus-tili", "Rus tili", "Erkin muloqot va grammatika, maktab oʻquvchilari va kattalar uchun.",
      "Rus tilida erkin gapirish, toʻgʻri yozish va grammatikani amaliy mashgʻulotlar orqali oʻrganasiz.",
      "Haftasiga 3 ta dars\nSuhbat amaliyoti\nOylik nazorat", "6 oy", "Barcha darajalar", 300000,
-     ("Русский язык", "Свободное общение и грамматика для школьников и взрослых.", "", "", "6 месяцев", "Все уровни")),
+     ("Русский язык", "Свободное общение и грамматика для школьников и взрослых.", "", "", "6 месяцев", "Все уровни"),
+     ("Russian", "Fluent speaking and grammar for school students and adults.", "6 months", "All levels")),
     ("mental-arifmetika", "Mental arifmetika", "5–12 yoshli bolalar uchun tez hisoblash va diqqat.",
      "Abakus yordamida tez hisoblash, xotira va diqqatni rivojlantirish.",
      "Haftasiga 2 ta dars\nOʻyin shaklida\nHar oy musobaqa", "8 oy", "5–12 yosh", 280000,
-     ("Ментальная арифметика", "Быстрый счёт и внимание для детей 5–12 лет.", "", "", "8 месяцев", "5–12 лет")),
+     ("Ментальная арифметика", "Быстрый счёт и внимание для детей 5–12 лет.", "", "", "8 месяцев", "5–12 лет"),
+     ("Mental arithmetic", "Fast calculation and focus for children aged 5–12.", "8 months", "Ages 5–12")),
 ]
-EXTRA_TEACHERS = [("Nodira S.", "Rus tili ustozi", "7 yillik tajriba", "Преподаватель русского", "Опыт 7 лет"),
+EXTRA_TEACHERS = [("Nodira S.", "Rus tili ustozi", "7 yillik tajriba", "Преподаватель русского", "Опыт 7 лет",
+                   "Russian teacher", "7 years of experience"),
                   ("Ulugʻbek T.", "Mental arifmetika ustozi", "3 yillik tajriba", "Преподаватель ментальной арифметики",
-                   "Опыт 3 года")]
+                   "Опыт 3 года", "Mental arithmetic teacher", "3 years of experience")]
 GROUPS = [  # (nom, kurs slug, ustoz indeksi, kunlar, vaqt, o'quvchilar soni)
     ("Ertalabki", "ingliz-tili", 0, "Du, Chor, Ju", "09:00–11:00", 8),
     ("Kechki", "ingliz-tili", 0, "Du, Chor, Ju", "17:00–19:00", 7),
@@ -113,8 +116,12 @@ def load():
                      "Kichik guruhlar, tajribali ustozlar va qulay jadval.",
         "hero_text_ru": "Курсы английского, IELTS, математики, русского языка, программирования и ментальной "
                         "арифметики. Небольшие группы, опытные преподаватели и удобное расписание.",
+        "hero_text_en": "English, IELTS, math, Russian, programming and mental arithmetic courses. "
+                        "Small groups, experienced teachers and a convenient schedule.",
         "stat_students": "450+", "stat_teachers": "6", "stat_years": "5 yil", "stat_years_ru": "5 лет",
+        "stat_years_en": "5 years",
         "address": "Toshkent sh., namuna manzil", "address_ru": "г. Ташкент, адрес-пример",
+        "address_en": "Tashkent, sample address",
         "phone": current_app.config.get("DEMO_PHONE") or "+998 00 000 00 00",
         "ai_info": "Birinchi sinov darsi bepul. Aka-uka va opa-singillarga 10% chegirma. "
                    "Toʻlov naqd, karta, Click yoki Payme orqali.",
@@ -123,14 +130,17 @@ def load():
 
     # --- Kurslar va ustozlar ---
     seed.seed_content_courses_teachers()
-    for i, (slug, title, short, desc, feats, dur, level, price, ru) in enumerate(EXTRA_COURSES):
+    for i, (slug, title, short, desc, feats, dur, level, price, ru, en) in enumerate(EXTRA_COURSES):
         db.insert("courses", {"slug": slug, "title": title, "short": short, "description": desc, "features": feats,
                               "duration": dur, "level": level, "price": price, "sort": 10 + i,
-                              "title_ru": ru[0], "short_ru": ru[1], "duration_ru": ru[4], "level_ru": ru[5]})
-    for i, (name, subject, exp, subject_ru, exp_ru) in enumerate(EXTRA_TEACHERS):
+                              "title_ru": ru[0], "short_ru": ru[1], "duration_ru": ru[4], "level_ru": ru[5],
+                              "title_en": en[0], "short_en": en[1], "duration_en": en[2], "level_en": en[3]})
+    for i, (name, subject, exp, subject_ru, exp_ru, subject_en, exp_en) in enumerate(EXTRA_TEACHERS):
         db.insert("teachers", {"name": name, "subject": subject, "experience": exp, "sort": 10 + i,
-                               "subject_ru": subject_ru, "experience_ru": exp_ru})
+                               "subject_ru": subject_ru, "experience_ru": exp_ru,
+                               "subject_en": subject_en, "experience_en": exp_en})
     seed.fill_russian()
+    seed.fill_english()
     courses = {c["slug"]: c for c in db.all("SELECT * FROM courses")}
     teachers = db.all("SELECT * FROM teachers ORDER BY sort, id")
 

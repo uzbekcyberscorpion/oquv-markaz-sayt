@@ -25,7 +25,7 @@ DEFAULT_SETTINGS = {
     "stat_years": "5 yil",
     "address": "Toshkent shahri, manzilni shu yerga yozing",
     "phone": "+998 XX XXX XX XX",
-    "telegram": "namuna_academy",
+    "telegram": "namuna_academy_bot",
     "instagram": "",
     "work_hours": "Dushanba–Shanba, 09:00–20:00",
     "map_embed": "",
@@ -35,6 +35,14 @@ DEFAULT_SETTINGS = {
     "stat_years_ru": "5 лет",
     "address_ru": "",
     "work_hours_ru": "Понедельник–Суббота, 09:00–20:00",
+    # Ingliz tilidagi versiya
+    "hero_title_en": "Knowledge is the first step to the future",
+    "hero_text_en": "English, IELTS, math and programming courses. Small groups, experienced teachers and a convenient schedule.",
+    "stat_years_en": "5 years",
+    "address_en": "",
+    "work_hours_en": "Monday–Saturday, 09:00–20:00",
+    # Yangi yil bezagi: auto — 10-dekabrdan 14-yanvargacha o'zi yoqiladi
+    "festive": "auto",
     # Qidiruv tizimlari va statistika
     "google_verification": "",
     "yandex_verification": "",
@@ -77,7 +85,7 @@ def lang():
 
 
 def money(value):
-    unit = " сум" if lang() == "ru" else " soʻm"
+    unit = {"ru": " сум", "en": " UZS"}.get(lang(), " soʻm")
     try:
         return f"{int(value or 0):,}".replace(",", " ") + unit
     except (TypeError, ValueError):
@@ -131,6 +139,15 @@ def get_settings():
     return data
 
 
+def festive_on(settings=None):
+    """Yangi yil bezagi ko'rsatiladimi: "on", "off" yoki "auto" (10-dekabr — 14-yanvar)."""
+    mode = (settings or get_settings()).get("festive", "auto")
+    if mode in ("on", "off"):
+        return mode == "on"
+    d = now()
+    return (d.month == 12 and d.day >= 10) or (d.month == 1 and d.day <= 14)
+
+
 def save_setting(key, value):
     if db.one("SELECT key FROM settings WHERE key=?", (key,)):
         db.run("UPDATE settings SET value=? WHERE key=?", (value, key))
@@ -139,9 +156,12 @@ def save_setting(key, value):
 
 
 # ---------- Telegram ----------
-def tg_api(method, payload, timeout=10):
-    """Telegram Bot API chaqiruvi. Xato bo'lsa None qaytaradi (asosiy amal to'xtamaydi)."""
-    token = current_app.config.get("BOT_TOKEN")
+def tg_api(method, payload, timeout=10, token=None):
+    """Telegram Bot API chaqiruvi. Xato bo'lsa None qaytaradi (asosiy amal to'xtamaydi).
+
+    token berilmasa — mijozlar boti (BOT_TOKEN).
+    """
+    token = token or current_app.config.get("BOT_TOKEN")
     if not token:
         return None
     try:
@@ -151,18 +171,23 @@ def tg_api(method, payload, timeout=10):
         return None
 
 
-def tg_send(chat_id, text, reply_markup=None):
+def tg_send(chat_id, text, reply_markup=None, token=None):
     if not chat_id or current_app.config.get("TESTING"):
         return None
     payload = {"chat_id": chat_id, "text": text[:4000], "disable_web_page_preview": True}
     if reply_markup:
         payload["reply_markup"] = reply_markup
-    return tg_api("sendMessage", payload)
+    return tg_api("sendMessage", payload, token=token)
+
+
+def admin_bot_token():
+    """Hisobot va bildirishnomalar boti: ADMIN_BOT_TOKEN bo'lsa o'sha, bo'lmasa mijozlar boti."""
+    return current_app.config.get("ADMIN_BOT_TOKEN") or current_app.config.get("BOT_TOKEN")
 
 
 def notify(text):
-    """Admin (markaz egasi) guruhiga xabar."""
-    tg_send(current_app.config.get("CHAT_ID"), text)
+    """Admin (markaz egasi) ga xabar: yangi ariza, to'lov, hisobot va h.k. Telegram javobini qaytaradi."""
+    return tg_send(current_app.config.get("CHAT_ID"), text, token=admin_bot_token())
 
 
 def once(key):
