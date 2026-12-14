@@ -1,7 +1,7 @@
 """Avtomatik ishlar: ertalabki hisobot, qarz eslatmalari, darsga kelmaganlik haqida ota-onaga xabar."""
 from datetime import timedelta
 
-from . import bot, db, services
+from . import bot, db, demo, services
 
 
 def daily_report(day=None):
@@ -89,6 +89,10 @@ def absence_alerts(group, date, students):
 def run_due(now=None):
     """Har daqiqada chaqiriladi: vaqti kelgan ishlarni bir martadan bajaradi."""
     now = now or services.now()
+    if demo.refresh_if_needed():
+        return ["demo"]
+    if demo.enabled():
+        return []  # namoyish markazidagi soxta ota-onalarga xabar yuborilmaydi
     settings = services.get_settings()
     today = now.strftime("%Y-%m-%d")
     done = []

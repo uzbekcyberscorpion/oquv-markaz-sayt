@@ -301,3 +301,9 @@ label.consent a{color:var(--accent)}
 .legal li{margin-bottom:6px}
 .btn.block{white-space:normal;text-align:center}
 .apply>*,.hero-grid>*{min-width:0}
+
+/* Namoyish (demo) rejimi */
+.demo-bar{background:#1f2a44;color:#fff;font-size:.86rem;text-align:center;padding:8px 14px;line-height:1.5}
+.demo-bar a{color:#ffd56b;font-weight:600;text-decoration:none;white-space:nowrap}
+.demo-bar a:hover{text-decoration:underline}
+.demo-hint{background:var(--bg);border:1px dashed var(--accent);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:.92rem}

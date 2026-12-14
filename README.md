@@ -43,6 +43,19 @@ Sozlash: [DEPLOY.md](DEPLOY.md) → «Telegram bot va AI administrator».
 
 **Xavfsizlik:** parollar hash qilinadi, barcha formalarda CSRF himoyasi bor, login urinishlari cheklangan, rollar boʻyicha ruxsatlar tekshiriladi.
 
+## Namoyish (demo) rejimi
+
+Mijozlarga tizimni koʻrsatish uchun: hostingda `DEMO_MODE=1` yozing. Shunda:
+- bazaga toʻliq namunaviy markaz yuklanadi: 6 kurs, 8 guruh, ~50 oʻquvchi, 6 oylik toʻlovlar, davomat,
+  baholar, xarajatlar, arizalar, qarzdorlar (sanalar har oy avtomatik yangilanadi);
+- faqat koʻrish uchun loginlar ochiladi: `demo` (rahbar paneli), `ustoz` (ustoz paneli), parol `demo2026`;
+  oʻquvchi kabineti: `+998 90 000 00 01` / `demo2026`;
+- sayt tepasida «Bu namuna sayt» yozuvi va `DEMO_CONTACT` dagi Telegram'ga havola chiqadi;
+- oʻzingizning `admin` loginingiz bilan hamma narsani oʻzgartira olasiz, bosh panelda
+  «Demo maʼlumotlarni yangilash» tugmasi bor.
+
+**Haqiqiy markaz saytida yoqmang:** demo rejim bazadagi oʻquvchi, toʻlov va arizalarni oʻchirib yuboradi.
+
 ## Ishga tushirish
 
 ```bash
