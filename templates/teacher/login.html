@@ -6,11 +6,12 @@
 <div class="wrap"><div class="box card" style="padding:32px">
 {% include "_flash.html" %}
 <h2>🧑‍🏫 Ustozlar paneli</h2><p class="sub">Guruhlaringiz, davomat va baholar.</p>
-{% if demo.on %}<p class="demo-hint">🧪 Namoyish uchun: login <b>ustoz</b>, parol <b>{{ demo.password }}</b>. {{ "Hamma narsani sinab koʻrish mumkin." if demo.editable else "Faqat koʻrish mumkin." }}</p>{% endif %}
+{% if demo.on %}<p class="demo-hint">🧪 Namoyish uchun: login <b>ustoz</b>, parol <b>{{ demo.password }}</b>. {{ "Hamma narsani, parollarni ham, oʻzgartirib sinab koʻrish mumkin." if demo.editable else "Faqat koʻrish mumkin." }}</p>{% endif %}
 <form method="post" class="plain-form"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
 <label>Login yoki telefon raqam<input name="login" autocomplete="username" placeholder="+998 90 123 45 67" required autofocus></label>
 <label>Parol<input type="password" name="password" autocomplete="current-password" required></label>
 <button class="btn" type="submit">Kirish</button>
 <small class="muted">Login va parolni markaz rahbaridan olasiz.</small></form>
+{% if demo.on %}{% include "_demo_reset.html" %}{% endif %}
 </div></div>
 {% endblock %}
