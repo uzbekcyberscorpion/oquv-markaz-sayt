@@ -3,14 +3,15 @@
 Yoqish: hostingda DEMO_MODE=1. Shunda:
 - bo'sh bazaga (va har oy boshida) namunaviy ma'lumotlar yuklanadi: o'quvchilar, to'lovlar, davomat,
   baholar, xarajatlar, arizalar, botga ulangan ota-onalar;
-- "demo" (admin), "ustoz" (ustoz) va namunaviy o'quvchi loginlari ochiladi — faqat ko'rish uchun,
-  ular hech narsani o'zgartira olmaydi;
+- "demo" (admin), "ustoz" (ustoz) va namunaviy o'quvchi loginlari ochiladi: hamma narsani (parollarni ham)
+  o'zgartirib sinash mumkin, "asl holiga qaytarish" tugmasi esa hammasini — ma'lumotlar, sozlamalar va
+  parollarni — boshlang'ich holatga qaytaradi (tugma kirish sahifalarida ham bor);
 - saytning tepasida "bu namuna sayt" degan yozuv chiqadi.
 """
 import random
 from datetime import timedelta
 
-from flask import current_app
+from flask import Blueprint, current_app, flash, redirect, request, session
 from werkzeug.security import generate_password_hash
 
 from . import db, seed, services
@@ -69,6 +70,11 @@ def enabled():
     return bool(current_app.config.get("DEMO_MODE"))
 
 
+def editable():
+    """Demo rejimida o'zgartirish yoqilganmi (admin paneldagi tugma bilan almashtiriladi)."""
+    return enabled() and services.get_settings().get("demo_editable", "1") == "1"
+
+
 def is_demo_user(user):
     return enabled() and bool(user) and user.get("username") in DEMO_USERS
 
@@ -91,14 +97,35 @@ def _phone(rnd, prefix=None):
            f"{rnd.randint(100, 999)} {rnd.randint(10, 99)} {rnd.randint(10, 99)}"
 
 
+# Asl holiga qaytarishda saqlanadigan sozlamalar (sayt egasining hisoblagichlari va demo rejimi tugmasi)
+KEEP_SETTINGS = ("google_verification", "yandex_verification", "yandex_metrika", "google_analytics",
+                 "demo_editable")
+
+
 def _wipe():
     for table in ("attendance", "grades", "payments", "enrollments", "students", "class_groups", "leads",
-                  "expenses", "tg_chats"):
+                  "expenses", "tg_chats", "faqs", "testimonials", "news", "courses", "teachers"):
         db.run(f"DELETE FROM {table}")
     db.run("DELETE FROM sent_log WHERE key NOT LIKE ?", ("demo-load:%",))
-    db.run("DELETE FROM users WHERE username IN (?, ?)", DEMO_USERS)
-    db.run("DELETE FROM courses")
-    db.run("DELETE FROM teachers")
+    db.run(f"DELETE FROM settings WHERE key NOT IN ({', '.join('?' * len(KEEP_SETTINGS))})", KEEP_SETTINGS)
+    _reset_users()
+
+
+def _reset_users():
+    """Sinov paytida qo'shilgan yoki o'zgartirilgan hisoblar: faqat "admin" qoladi va uning paroli
+    ADMIN_PASSWORD ga qaytadi; demo loginlar load() da qaytadan yaratiladi."""
+    admin_pw = current_app.config.get("ADMIN_PASSWORD")
+    if not admin_pw:  # admin paroli berilmagan: haqiqiy adminlarga tegmaymiz
+        db.run("DELETE FROM users WHERE username IN (?, ?) OR role<>?", (*DEMO_USERS, "admin"))
+        return
+    db.run("DELETE FROM users WHERE username<>?", ("admin",))
+    values = {"password_hash": generate_password_hash(admin_pw), "role": "admin", "active": 1, "teacher_id": None,
+              "full_name": "Administrator"}
+    if db.one("SELECT id FROM users WHERE username=?", ("admin",)):
+        db.run("UPDATE users SET password_hash=?, role=?, active=?, teacher_id=?, full_name=? WHERE username=?",
+               (*values.values(), "admin"))
+    else:
+        db.insert("users", {"username": "admin", "created_at": services.now_str(), **values})
 
 
 def load():
@@ -130,6 +157,10 @@ def load():
 
     # --- Kurslar va ustozlar ---
     seed.seed_content_courses_teachers()
+    for i, (q, a) in enumerate(seed.FAQS):
+        db.insert("faqs", {"question": q, "answer": a, "sort": i})
+    for i, (name, text, result) in enumerate(seed.TESTIMONIALS):
+        db.insert("testimonials", {"name": name, "text": text, "result": result, "sort": i})
     for i, (slug, title, short, desc, feats, dur, level, price, ru, en) in enumerate(EXTRA_COURSES):
         db.insert("courses", {"slug": slug, "title": title, "short": short, "description": desc, "features": feats,
                               "duration": dur, "level": level, "price": price, "sort": 10 + i,
@@ -249,7 +280,7 @@ def load():
                (str(rnd.randint(10**8, 10**9)), "Ota-ona", rnd.choice(["uz", "uz", "ru"]),
                 services.digits(s["parent_phone"]), services.now_str()))
 
-    # --- Faqat ko'rish uchun loginlar ---
+    # --- Demo loginlar (parol hamma uchun bir xil, eslab qolish oson) ---
     pw = generate_password_hash(password())
     db.insert("users", {"username": "demo", "password_hash": pw, "role": "admin", "full_name": "Demo administrator",
                         "created_at": services.now_str()})
@@ -269,14 +300,15 @@ def refresh_if_needed():
     return False
 
 
-# ---------- Faqat ko'rish: demo loginlar hech narsani o'zgartira olmaydi ----------
+# ---------- Demo loginlar: to'liq sinash yoki faqat ko'rish (admin paneldagi tugma) ----------
 ALLOWED_POSTS = ("/admin/login", "/admin/logout", "/kabinet/kirish", "/kabinet/chiqish", "/ustoz", "/ustoz/kirish",
-                 "/teachers/login", "/teachers/chiqish")
+                 "/teachers/login", "/teachers/chiqish", "/demo/tiklash")
 
 
 def guard():
-    from flask import flash, redirect, request, session
     if not enabled() or request.method != "POST" or request.path in ALLOWED_POSTS:
+        return None
+    if editable():
         return None
     if request.path.startswith(("/admin", "/teachers")):
         uid = session.get("teacher_uid" if request.path.startswith("/teachers") else "user_id")
@@ -293,5 +325,43 @@ def guard():
 def context():
     if not enabled():
         return {"on": False}
-    return {"on": True, "password": password(), "student_phone": STUDENT_PHONE,
+    return {"on": True, "editable": editable(), "password": password(), "student_phone": STUDENT_PHONE,
             "contact": (current_app.config.get("DEMO_CONTACT") or "").lstrip("@")}
+
+
+# ---------- Kirish sahifalaridagi "asl holiga qaytarish" tugmasi ----------
+bp = Blueprint("demo", __name__)
+
+
+def reset():
+    """Hammasini asl holiga qaytaradi. Kim kirgan bo'lsa, sessiyasi saqlanadi (hisob qayta yaratilgan bo'lsa ham)."""
+    who = {}
+    for key in ("user_id", "teacher_uid"):
+        if session.get(key):
+            row = db.one("SELECT username FROM users WHERE id=?", (session[key],))
+            who[key] = row and row["username"]
+    load()
+    for key, username in who.items():
+        row = db.one("SELECT id FROM users WHERE username=? AND active=1", (username,)) if username else None
+        if row:
+            session[key] = row["id"]
+        else:
+            session.pop(key, None)
+    if session.get("student_id"):
+        row = db.one("SELECT id FROM students WHERE phone=?", (STUDENT_PHONE,))
+        session["student_id"] = row["id"]  # o'quvchilar qayta yaratildi — namunaviy o'quvchiga o'tadi
+
+
+@bp.post("/demo/tiklash")
+def public_reset():
+    """Parollar almashtirilib hech kim kira olmay qolsa ham: kirish sahifasidan hammasini tiklash."""
+    if not enabled():
+        return ("", 404)
+    back = request.form.get("next", "")
+    back = back if back.startswith("/") and not back.startswith("//") else "/admin/login"
+    if not services.once(f"demo-load:reset:{services.now_str()[:16]}"):
+        flash("Hozirgina tiklandi — bir daqiqadan keyin yana urinib koʻring.", "error")
+        return redirect(back)
+    reset()
+    flash(f"Hammasi asl holiga qaytarildi. Parollar: {password()}", "ok")
+    return redirect(back)

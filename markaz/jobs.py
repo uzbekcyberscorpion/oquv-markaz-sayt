@@ -43,6 +43,8 @@ def send_daily_report(day=None):
 def debt_reminders(month=None):
     """Telegram botga ulangan qarzdor o'quvchi/ota-onalarga oyiga bir marta muloyim eslatma yuboradi.
     Yuborilgan xabarlar sonini qaytaradi."""
+    if demo.enabled():  # namunaviy ota-onalarning Telegram ID lari o'ylab topilgan — begonalarga yozmaslik uchun
+        return 0
     month = month or services.this_month()
     phone = services.get_settings()["phone"]
     by_student = {}
@@ -70,7 +72,7 @@ def debt_reminders(month=None):
 
 def absence_alerts(group, date, students):
     """Darsga kelmagan o'quvchining ota-onasiga xabar (bir kunda bir marta)."""
-    if services.get_settings().get("absence_notify") != "1":
+    if demo.enabled() or services.get_settings().get("absence_notify") != "1":
         return 0
     sent = 0
     for s in students:

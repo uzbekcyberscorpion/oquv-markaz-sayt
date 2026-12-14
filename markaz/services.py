@@ -43,6 +43,8 @@ DEFAULT_SETTINGS = {
     "work_hours_en": "Monday–Saturday, 09:00–20:00",
     # Yangi yil bezagi: auto — 10-dekabrdan 14-yanvargacha o'zi yoqiladi
     "festive": "auto",
+    # Demo rejimida demo loginlar ham o'zgartira oladimi ("1") yoki faqat ko'radimi ("0")
+    "demo_editable": "1",
     # Qidiruv tizimlari va statistika
     "google_verification": "",
     "yandex_verification": "",

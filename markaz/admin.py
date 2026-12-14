@@ -62,8 +62,22 @@ def dashboard(user):
 def demo_reload(user):
     if not demo.enabled():
         abort(404)
-    demo.load()
-    flash("Namunaviy maʼlumotlar qaytadan yaratildi", "ok")
+    demo.reset()
+    flash(f"Hammasi asl holiga qaytarildi: maʼlumotlar, sozlamalar va parollar (demo loginlar — {demo.password()})",
+          "ok")
+    return redirect(url_for("admin.dashboard"))
+
+
+@bp.post("/demo/rejim")
+@admin_only
+def demo_mode(user):
+    """Demo loginlar uchun o'zgartirishni yoqish/o'chirish (faqat haqiqiy admin)."""
+    if not demo.enabled() or user["username"] in demo.DEMO_USERS:
+        abort(404)
+    on = form("editable") == "1"
+    services.save_setting("demo_editable", "1" if on else "0")
+    flash("Demo: oʻzgartirish yoqildi — hamma narsani sinab koʻrish mumkin" if on
+          else "Demo: faqat koʻrish rejimi yoqildi", "ok")
     return redirect(url_for("admin.dashboard"))
 
 

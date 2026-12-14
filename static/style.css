@@ -329,6 +329,7 @@ label.consent a{color:var(--accent)}
 .demo-bar{background:#1f2a44;color:#fff;font-size:.86rem;text-align:center;padding:8px 14px;line-height:1.5}
 .demo-bar a{color:#ffd56b;font-weight:600;text-decoration:none;white-space:nowrap}
 .demo-bar a:hover{text-decoration:underline}
+form.demo-reset{display:block;background:none;border:0;padding:0;margin:16px 0 0;text-align:center}.demo-reset .linkbtn{background:none;border:0;padding:4px;color:var(--muted,#667);font:inherit;font-size:.88rem;text-decoration:underline;cursor:pointer}
 .demo-hint{background:var(--bg);border:1px dashed var(--accent);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:.92rem}
 
 /* ===================== Yangi yil bezagi ===================== */
