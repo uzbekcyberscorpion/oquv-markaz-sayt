@@ -7,7 +7,7 @@ import secrets
 from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
-from . import ai, bot, db, demo, hooks, jobs, services
+from . import ai, bot, db, demo, hooks, jobs, lessons, services
 from .auth import staff_required
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -536,18 +536,13 @@ def _can_access_group(user, group):
 
 
 def _group_or_404(user, group_id):
-    g = db.one("""SELECT g.*, c.title AS course_title, t.name AS teacher_name FROM class_groups g
-                  LEFT JOIN courses c ON c.id=g.course_id LEFT JOIN teachers t ON t.id=g.teacher_id
-                  WHERE g.id=?""", (group_id,)) or abort(404)
+    g = lessons.group(group_id) or abort(404)
     if not _can_access_group(user, g):
         abort(403)
     return g
 
 
-def _group_students(group_id):
-    return db.all("""SELECT s.* FROM students s JOIN enrollments e ON e.student_id=s.id
-                     WHERE e.group_id=? AND (e.left_at IS NULL OR e.left_at='') AND s.status='active'
-                     ORDER BY s.full_name""", (group_id,))
+_group_students = lessons.group_students
 
 
 @bp.get("/guruhlar")
@@ -615,41 +610,24 @@ def group(user, group_id):
     g = _group_or_404(user, group_id)
     students_ = _group_students(group_id)
     bal = {b["student_id"]: b for b in services.balances() if b["group_id"] == group_id}
-    att = {r["student_id"]: r for r in db.all("""SELECT student_id, COUNT(*) AS total, SUM(present) AS present
-                                                 FROM attendance WHERE group_id=? GROUP BY student_id""", (group_id,))}
-    lessons = db.all("SELECT DISTINCT date FROM attendance WHERE group_id=? ORDER BY date DESC LIMIT 10", (group_id,))
-    tests = db.all("""SELECT title, date, max_score, COUNT(*) AS n, AVG(score) AS avg FROM grades
-                      WHERE group_id=? GROUP BY title, date, max_score ORDER BY date DESC LIMIT 10""", (group_id,))
+    att, recent, tests = lessons.group_overview(group_id)
     return render_template("admin/group.html", user=user, g=g, students=students_, bal=bal, att=att,
-                           lessons=lessons, tests=tests, today=services.today())
+                           lessons=recent, tests=tests, today=services.today())
 
 
 @bp.route("/guruhlar/<int:group_id>/davomat", methods=["GET", "POST"])
 @any_staff
 def attendance(user, group_id):
     g = _group_or_404(user, group_id)
-    date = (request.values.get("date") or "")[:10]
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
-        date = services.today()
+    date = lessons.clean_date(request.values.get("date"))
     students_ = _group_students(group_id)
     if request.method == "POST":
-        present = set(request.form.getlist("present"))
-        for s in students_:
-            db.run("""INSERT INTO attendance (group_id, student_id, date, present) VALUES (?, ?, ?, ?)
-                      ON CONFLICT (group_id, student_id, date) DO UPDATE SET present=excluded.present""",
-                   (group_id, s["id"], date, 1 if str(s["id"]) in present else 0))
-        absent = [s for s in students_ if str(s["id"]) not in present]
-        if absent:
-            services.notify(f"🚫 Darsga kelmadi ({g['name']}, {date}):\n" + "\n".join(s["full_name"] for s in absent))
-            if date == services.today():  # ota-onalarga faqat bugungi dars haqida xabar
-                full = [db.one("SELECT * FROM students WHERE id=?", (s["id"],)) for s in absent]
-                sent = jobs.absence_alerts(g, date, full)
-                if sent:
-                    flash(f"{sent} ta ota-onaga Telegram orqali xabar yuborildi", "ok")
+        sent = lessons.save_attendance(g, date, students_, request.form.getlist("present"))
+        if sent:
+            flash(f"{sent} ta ota-onaga Telegram orqali xabar yuborildi", "ok")
         flash(f"{date} davomati saqlandi", "ok")
         return redirect(url_for("admin.attendance", group_id=group_id, date=date))
-    marks = {r["student_id"]: r["present"] for r in
-             db.all("SELECT student_id, present FROM attendance WHERE group_id=? AND date=?", (group_id, date))}
+    marks = lessons.attendance_marks(group_id, date)
     return render_template("admin/attendance.html", user=user, g=g, students=students_, marks=marks, date=date)
 
 
@@ -665,17 +643,11 @@ def grades(user, group_id):
         if not title:
             flash("Test nomini kiriting", "error")
             return redirect(url_for("admin.grades", group_id=group_id))
-        saved = 0
-        for s in students_:
-            raw = form(f"score_{s['id']}")
-            if raw != "":
-                db.insert("grades", {"group_id": group_id, "student_id": s["id"], "date": date, "title": title,
-                                     "score": min(max_score, max(0, services.to_int(raw))), "max_score": max_score})
-                saved += 1
+        saved = lessons.save_grades(group_id, students_, title, max_score, date,
+                                    {s["id"]: form(f"score_{s['id']}") for s in students_})
         flash(f"{saved} ta natija saqlandi", "ok")
         return redirect(url_for("admin.grades", group_id=group_id))
-    rows = db.all("""SELECT gr.*, s.full_name FROM grades gr JOIN students s ON s.id=gr.student_id
-                     WHERE gr.group_id=? ORDER BY gr.date DESC, gr.title, s.full_name""", (group_id,))
+    rows = lessons.group_grades(group_id)
     return render_template("admin/grades.html", user=user, g=g, students=students_, rows=rows,
                            today=services.today())
 
@@ -843,9 +815,9 @@ def teacher_cabinet(user, teacher_id):
                             "created_at": services.now_str()})
     if action == "generate":
         flash(f"✅ {t['name']} uchun yangi parol: {password} — uni ustozga bering, keyin bu yerda koʻrinmaydi. "
-              f"Kirish: saytdagi /ustoz sahifasi, telefon {t['phone']} va shu parol.", "ok")
+              f"Kirish: saytdagi /teachers sahifasi, telefon {t['phone']} va shu parol.", "ok")
     else:
-        flash(f"✅ Parol oʻrnatildi. {t['name']} /ustoz sahifasidan telefon {t['phone']} va shu parol bilan kiradi.", "ok")
+        flash(f"✅ Parol oʻrnatildi. {t['name']} /teachers sahifasidan telefon {t['phone']} va shu parol bilan kiradi.", "ok")
     return back
 
 

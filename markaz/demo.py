@@ -270,15 +270,16 @@ def refresh_if_needed():
 
 
 # ---------- Faqat ko'rish: demo loginlar hech narsani o'zgartira olmaydi ----------
-ALLOWED_POSTS = ("/admin/login", "/admin/logout", "/kabinet/kirish", "/kabinet/chiqish", "/ustoz", "/ustoz/kirish")
+ALLOWED_POSTS = ("/admin/login", "/admin/logout", "/kabinet/kirish", "/kabinet/chiqish", "/ustoz", "/ustoz/kirish",
+                 "/teachers/login", "/teachers/chiqish")
 
 
 def guard():
     from flask import flash, redirect, request, session
     if not enabled() or request.method != "POST" or request.path in ALLOWED_POSTS:
         return None
-    if request.path.startswith("/admin"):
-        uid = session.get("user_id")
+    if request.path.startswith(("/admin", "/teachers")):
+        uid = session.get("teacher_uid" if request.path.startswith("/teachers") else "user_id")
         user = db.one("SELECT username FROM users WHERE id=?", (uid,)) if uid else None
         blocked = is_demo_user(user)
     else:

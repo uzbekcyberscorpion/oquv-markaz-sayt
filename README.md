@@ -28,7 +28,9 @@ Flask asosidagi toʻliq tizim: ochiq sayt, admin panel (CRM), ustoz paneli va o�
 - Sozlamalar: markaz nomi, telefon, manzil, Telegram, Instagram, xarita, bosh sahifa matni
 - Foydalanuvchilar: admin va ustoz hisoblari
 
-**Ustoz paneli.** Ustoz faqat oʻz guruhlarini koʻradi, davomat va baho qoʻyadi.
+**Ustozlar paneli (`/teachers`).** Admin paneldan alohida. Ustoz login yoki telefon raqami va oʻz paroli bilan kiradi
+(parolni rahbar Admin → Ustozlar → ustoz → «🔑 Ustoz kabineti» boʻlimida beradi). Bu yerda faqat oʻz guruhlari:
+bugungi darslar, oʻquvchilar roʻyxati, davomat, baholar va parolni oʻzgartirish. Toʻlovlar va qarzlar koʻrinmaydi.
 
 **Oʻquvchi kabineti (`/kabinet`).** Oʻquvchi telefon raqami va admin bergan parol bilan kiradi. Guruhlari, jadvali, davomati, baholari, toʻlovlari va qarzini koʻradi, parolini oʻzgartira oladi.
 
@@ -87,7 +89,9 @@ markaz/
   services.py       sozlamalar, Telegram, qarz hisobi
   auth.py           kirish va rollar
   public.py         ochiq sayt
-  admin.py          admin va ustoz paneli
+  admin.py          admin panel
+  teacher.py        ustozlar paneli (/teachers)
+  lessons.py        guruh, davomat va baholar (ikkala panel uchun umumiy)
   cabinet.py        oʻquvchi kabineti
   bot.py            Telegram bot (menyu, yozilish, ota-ona kabineti)
   ai.py             AI administrator (Claude API)

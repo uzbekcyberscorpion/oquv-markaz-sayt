@@ -1,0 +1,16 @@
+{% extends "teacher/base.html" %}
+{% block title %}{{ g.name }}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{{ g.name }}</h1><span class="muted">{{ g.course_title or '' }} · 🗓 {{ g.days }} · 🕒 {{ g.time }}{% if g.room %} · 🚪 {{ g.room }}{% endif %}</span><br><a class="muted" href="/teachers/guruhlar">← Guruhlarim</a></div>
+<div class="actions"><a class="btn sm" href="/teachers/guruhlar/{{ g.id }}/davomat?date={{ today }}">✅ Davomat</a><a class="btn ghost sm" href="/teachers/guruhlar/{{ g.id }}/baholar">📝 Baholar</a></div></div>
+<div class="panel-box"><h2>Oʻquvchilar ({{ students|length }})</h2>
+<div class="scroll"><table class="tbl"><tr><th>F.I.Sh</th><th>Telefon</th><th>Davomat</th></tr>
+{% for s in students %}{% set a = att.get(s.id) %}<tr><td><b>{{ s.full_name }}</b></td>
+<td><a href="tel:{{ s.phone }}">{{ s.phone }}</a>{% if s.parent_phone %}<br><small class="muted">ota-ona: <a href="tel:{{ s.parent_phone }}">{{ s.parent_phone }}</a></small>{% endif %}</td>
+<td>{% if a and a.total %}{{ (a.present * 100 / a.total)|round|int }}% <small class="muted">({{ a.present }}/{{ a.total }})</small>{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">Guruhda oʻquvchi yoʻq.</td></tr>{% endfor %}</table></div></div>
+<div class="cols">
+<div class="panel-box"><h2>Soʻnggi darslar</h2>{% for l in lessons %}<p><a href="/teachers/guruhlar/{{ g.id }}/davomat?date={{ l.date }}">{{ l.date }}</a></p>{% else %}<p class="muted">Davomat hali olinmagan.</p>{% endfor %}</div>
+<div class="panel-box"><h2>Testlar</h2>{% for t in tests %}<p>{{ t.date }} · <b>{{ t.title }}</b> · oʻrtacha {{ t.avg|round(1) }}/{{ t.max_score }} <small class="muted">({{ t.n }} kishi)</small></p>{% else %}<p class="muted">Test natijasi yoʻq.</p>{% endfor %}</div>
+</div>
+{% endblock %}

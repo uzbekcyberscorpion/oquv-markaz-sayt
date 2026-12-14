@@ -33,8 +33,14 @@ def staff_required(*roles):
         @wraps(view)
         def wrapper(*a, **kw):
             user = current_user()
+            if not user and session.get("teacher_uid"):  # ustoz admin manziliga kirsa — o'z paneliga
+                return redirect(url_for("teacher.home"))
             if not user:
                 return redirect(url_for("auth.login", next=request.path))
+            if user["role"] == "teacher":  # ustozlar uchun alohida panel bor: /teachers
+                session.pop("user_id", None)
+                session["teacher_uid"] = user["id"]
+                return redirect(url_for("teacher.home"))
             if roles and user["role"] not in roles:
                 abort(403)
             return view(*a, user=user, **kw)
@@ -72,9 +78,11 @@ def teacher_by_phone(phone, password):
 
 def _staff_login(user):
     session.clear()
+    if user["role"] == "teacher":  # ustoz admin panelga emas, o'z paneliga kiradi
+        session["teacher_uid"] = user["id"]
+        return redirect(url_for("teacher.home"))
     session["user_id"] = user["id"]
-    default = url_for("admin.dashboard") if user["role"] == "admin" else url_for("admin.my_groups")
-    return redirect(_safe_next(request.args.get("next"), default))
+    return redirect(_safe_next(request.args.get("next"), url_for("admin.dashboard")))
 
 
 @bp.route("/admin/login", methods=["GET", "POST"])
@@ -101,27 +109,14 @@ def login():
 @bp.route("/ustoz", methods=["GET", "POST"])
 @bp.route("/ustoz/kirish", methods=["GET", "POST"])
 def teacher_login():
-    user = current_user()
-    if request.method == "GET" and user:
-        return redirect(url_for("admin.dashboard") if user["role"] == "admin" else url_for("admin.my_groups"))
-    if request.method == "POST":
-        key = "teacher:" + (request.remote_addr or "")
-        if _too_many(key):
-            flash("Juda koʻp urinish. 10 daqiqadan keyin qayta urinib koʻring.", "error")
-            return render_template("auth/login.html", kind="teacher"), 429
-        user = teacher_by_phone(request.form.get("phone", ""), request.form.get("password", ""))
-        if user:
-            return _staff_login(user)
-        _fail(key)
-        flash("Telefon raqam yoki parol notoʻgʻri. Parolni markaz rahbaridan oling.", "error")
-    return render_template("auth/login.html", kind="teacher")
+    """Eski manzil: ustozlar paneli endi /teachers da."""
+    return redirect(url_for("teacher.login"), code=301 if request.method == "GET" else 303)
 
 
 @bp.post("/admin/logout")
 def logout():
-    user = current_user()
     session.clear()
-    return redirect(url_for("auth.teacher_login" if user and user["role"] == "teacher" else "auth.login"))
+    return redirect(url_for("auth.login"))
 
 
 @bp.route("/kabinet/kirish", methods=["GET", "POST"])
