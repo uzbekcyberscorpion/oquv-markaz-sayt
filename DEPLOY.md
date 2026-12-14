@@ -105,6 +105,11 @@ Guruhga biror xabar yozing, soʻng brauzerda oching: `https://api.telegram.org/b
 `"chat":{"id":-100...}` dagi raqam — `CHAT_ID`. (Bu sahifani bot hali ishga tushmasdan oching:
 worker ishlayotgan boʻlsa, xabarlarni oʻzi oladi.)
 
+**Ikki bot (ixtiyoriy).** Mijozlar boti va hisobot botini ajratish mumkin. @BotFather da ikkinchi bot
+yarating va uning tokenini `ADMIN_BOT_TOKEN` ga yozing. Shunda yangi arizalar, toʻlovlar va ertalabki
+hisobot shu botdan keladi, mijozlarga esa `BOT_TOKEN` boti javob beradi. Hisobot botiga Telegram'da
+avval `/start` yozing (yoki uni `CHAT_ID` guruhiga qoʻshing): aks holda bot sizga yoza olmaydi.
+
 **3. AI kaliti (ixtiyoriy).** platform.claude.com da hisob oching, **API Keys** boʻlimida kalit yarating
 va balansni toʻldiring. Kalitsiz ham bot ishlaydi: erkin savollar administratorga yuboriladi.
 

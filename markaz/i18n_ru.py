@@ -29,6 +29,7 @@ RU = {
     "/ oy": "/ мес",
     "Oʻqish": "Читать",
     "Yana": "Ещё",
+    "Til": "Язык",
 
     # Ariza formasi
     "Ismingiz": "Ваше имя",

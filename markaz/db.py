@@ -151,13 +151,14 @@ CREATE TABLE IF NOT EXISTS sent_log (
 
 
 # Mavjud bazalarga keyin qo'shilgan ustunlar (ALTER TABLE migratsiyasi).
-# Rus tilidagi matnlar: bo'sh bo'lsa saytda o'zbekchasi ko'rsatiladi.
+# Rus va ingliz tilidagi matnlar: bo'sh bo'lsa saytda o'zbekchasi ko'rsatiladi.
 NEW_COLUMNS = {
-    "courses": ["title_ru", "short_ru", "description_ru", "features_ru", "duration_ru", "level_ru"],
-    "teachers": ["subject_ru", "experience_ru", "bio_ru"],
-    "testimonials": ["text_ru", "result_ru"],
-    "faqs": ["question_ru", "answer_ru"],
-    "news": ["title_ru", "body_ru"],
+    "courses": ["title_ru", "short_ru", "description_ru", "features_ru", "duration_ru", "level_ru",
+                "title_en", "short_en", "description_en", "features_en", "duration_en", "level_en"],
+    "teachers": ["subject_ru", "experience_ru", "bio_ru", "subject_en", "experience_en", "bio_en"],
+    "testimonials": ["text_ru", "result_ru", "text_en", "result_en"],
+    "faqs": ["question_ru", "answer_ru", "question_en", "answer_en"],
+    "news": ["title_ru", "body_ru", "title_en", "body_en"],
     "leads": ["source"],
 }
 

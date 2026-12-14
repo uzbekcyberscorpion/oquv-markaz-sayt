@@ -118,3 +118,54 @@ def fill_russian():
     for name, text, _ in TESTIMONIALS:
         db.run("UPDATE testimonials SET text_ru=?, result_ru=? WHERE name=? AND text=? AND text_ru=''",
                (*TESTIMONIALS_RU[name], name, text))
+
+
+# ---------- Ingliz tilidagi tarjimalar ----------
+COURSES_EN = {
+    "ingliz-tili": ("English", "From zero to B2: speaking, listening, grammar.",
+                    "During the course you will learn English from zero to B2 level. Every lesson is packed with practice.",
+                    "3 lessons a week\nLevels from A1 to B2\nSpeaking club every week", "6 months", "Beginner"),
+    "ielts-tayyorgarlik": ("IELTS preparation", "Practice in every section and mock exams.",
+                           "Structured preparation for all four IELTS sections with monthly mock exams.",
+                           "Listening, Reading, Writing, Speaking\nMock exam every month\nFeedback on your writing",
+                           "3 months", "B1+"),
+    "matematika": ("Mathematics", "School curriculum and university entrance preparation.",
+                   "Strengthen the school curriculum and prepare for university entrance tests.",
+                   "School curriculum and test practice\n3 lessons a week\nMonthly assessments", "9 months", "All levels"),
+    "dasturlash-asoslari": ("Programming basics", "From Python basics to your first project.",
+                            "Learn the basics of programming in Python and build your own project by the end of the course.",
+                            "Python basics\nA small project every month\nFor complete beginners", "4 months", "Beginner"),
+}
+TEACHERS_EN = {
+    "Dilnoza A.": ("English teacher", "6 years of experience"),
+    "Jasur K.": ("IELTS teacher", "5 years of experience"),
+    "Malika R.": ("Math teacher", "8 years of experience"),
+    "Sardor B.": ("Programming teacher", "4 years of experience"),
+}
+FAQS_EN = {
+    FAQS[0][0]: ("Is the trial lesson really free?", "Yes. The first trial lesson is free, and afterwards you decide whether to join a group."),
+    FAQS[1][0]: ("How many people are in a group?", "Groups have 8–10 students, so everyone gets enough attention."),
+    FAQS[2][0]: ("How can I pay?", "In cash, by card, via Click or Payme at the beginning of each month."),
+    FAQS[3][0]: ("What if I miss a lesson?", "The teacher will give you extra materials, and attendance is shown in your personal account."),
+}
+TESTIMONIALS_EN = {
+    "Aziza": ("The teachers are very attentive. In 4 months I stopped being afraid to speak.", "IELTS 7.0"),
+    "Bekzod": ("My math test score went up a lot. The monthly tests were really helpful.", "DTM 189 points"),
+    "Madina": ("After the programming course I built my first website.", "Python project"),
+}
+
+
+def fill_english():
+    """Namunaviy yozuvlarga inglizcha matn qo'shadi (admin o'zgartirmagan va inglizchasi bo'sh bo'lsa)."""
+    for slug, title, short, *_ in COURSES:
+        db.run("""UPDATE courses SET title_en=?, short_en=?, description_en=?, features_en=?, duration_en=?, level_en=?
+                  WHERE slug=? AND title=? AND short=? AND title_en=''""", (*COURSES_EN[slug], slug, title, short))
+    for name, subject, _ in TEACHERS:
+        db.run("UPDATE teachers SET subject_en=?, experience_en=? WHERE name=? AND subject=? AND subject_en=''",
+               (*TEACHERS_EN[name], name, subject))
+    for question, _ in FAQS:
+        db.run("UPDATE faqs SET question_en=?, answer_en=? WHERE question=? AND question_en=''",
+               (*FAQS_EN[question], question))
+    for name, text, _ in TESTIMONIALS:
+        db.run("UPDATE testimonials SET text_en=?, result_en=? WHERE name=? AND text=? AND text_en=''",
+               (*TESTIMONIALS_EN[name], name, text))

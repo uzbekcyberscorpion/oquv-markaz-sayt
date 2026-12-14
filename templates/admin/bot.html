@@ -11,8 +11,9 @@
 <div class="cols">
 <div class="panel-box"><h2>Holat</h2>
 <ul class="status-list">
-<li>{{ '✅' if bot_on else '❌' }} Telegram bot (BOT_TOKEN)</li>
-<li>{{ '✅' if chat_on else '❌' }} Admin xabarlari guruhi (CHAT_ID)</li>
+<li>{{ '✅' if bot_on else '❌' }} Mijozlar boti (BOT_TOKEN){% if names.BOT_TOKEN %} · <b>@{{ names.BOT_TOKEN }}</b>{% endif %}</li>
+<li>{{ '✅' if admin_bot_on else '➖' }} Hisobot boti (ADMIN_BOT_TOKEN){% if names.ADMIN_BOT_TOKEN %} · <b>@{{ names.ADMIN_BOT_TOKEN }}</b>{% elif not admin_bot_on %} <small class="muted">— yozilmasa, hisobotlar mijozlar botidan keladi</small>{% endif %}</li>
+<li>{{ '✅' if chat_on else '❌' }} Hisobot oluvchi (CHAT_ID)</li>
 <li>{{ '✅' if ai_key else '❌' }} AI administrator (ANTHROPIC_API_KEY){% if ai_key %} · <small class="muted">{{ ai_model }}</small>{% endif %}</li>
 </ul>
 {% if not (bot_on and ai_key) %}<p class="muted">Kalitlar hosting sozlamalarida (Render: <b>Environment</b>, VPS: <b>.env</b>) yoziladi — qanday olish DEPLOY.md qoʻllanmasining «Telegram bot va AI» boʻlimida.</p>{% endif %}
@@ -23,7 +24,7 @@
 <li>Erkin savollarga AI administrator markaz maʼlumotlari asosida javob beradi (oʻzbek va rus tilida).</li>
 <li>Ota-ona telefon raqami orqali kabinetga kiradi: qarz, davomat, baholar.</li>
 <li>Qarzdorlarga oyiga bir marta eslatma, darsga kelmaganda ota-onaga xabar yuboradi.</li>
-<li>Har kuni ertalab sizga hisobot yuboradi.</li>
+<li>Har kuni ertalab sizga hisobot yuboradi{% if admin_bot_on %} — alohida hisobot boti orqali{% endif %}.</li>
 </ul></div>
 {% if bot_on and not (demo.on and user.username in ("demo", "ustoz")) %}<div class="panel-box"><h2>Botni saytga ulash</h2>
 <p class="muted" style="margin-top:0">Bepul hostingda (Render) bot <b>webhook</b> orqali ishlaydi: Telegram xabarlarni toʻgʻridan-toʻgʻri saytga yuboradi. Oʻz serveringizda (Docker) <b>worker</b> ishlayotgan boʻlsa, bu tugma kerak emas.</p>
@@ -38,7 +39,8 @@
 </div>{% endif %}
 <div class="panel-box"><h2>Ertalabki hisobot namunasi</h2>
 <pre class="report-preview">{{ report_preview }}</pre>
-{% if bot_on and chat_on %}<form class="inline" method="post" action="/admin/bot/hisobot">{% include "admin/_csrf.html" %}<button class="btn sm">✈️ Hozir yuborish</button></form>{% endif %}
+{% if admin_bot_on %}<p class="muted" style="margin:0 0 8px">Yangi arizalar, toʻlovlar va hisobotlar {% if names.ADMIN_BOT_TOKEN %}<b>@{{ names.ADMIN_BOT_TOKEN }}</b>{% else %}hisobot boti{% endif %} orqali keladi. Avval Telegram'da shu botga <b>/start</b> yozing — aks holda bot sizga yoza olmaydi.</p>{% endif %}
+{% if report_on %}<form class="inline" method="post" action="/admin/bot/hisobot">{% include "admin/_csrf.html" %}<button class="btn sm">✈️ Hozir yuborish</button></form>{% endif %}
 </div></div>
 {% if ai_key %}<form class="card-form" method="post" action="/admin/bot/sinov">{% include "admin/_csrf.html" %}
 <h2>AI administratorni sinash</h2>

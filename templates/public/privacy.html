@@ -4,7 +4,27 @@
 {% block content %}
 <article class="wrap narrow page-head legal"><div class="crumbs"><a href="{{ L }}/">{{ _("Bosh sahifa") }}</a> / {{ _("Maxfiylik siyosati") }}</div>
 <h1>{{ _("Maxfiylik siyosati") }}</h1>
-{% if lang == "ru" %}
+{% if lang == "en" %}
+<p class="sub">This policy describes how {{ site.center_name }} (the “Center”) collects, uses and protects personal data in accordance with the Law of the Republic of Uzbekistan “On Personal Data”.</p>
+<h2>1. What data we collect</h2>
+<ul><li>The name and phone number you enter in a request on the website.</li>
+<li>The course you are interested in.</li>
+<li>For students of the Center: full name, phone numbers of the student and parents, date of birth, attendance, grades and payments.</li>
+<li>Anonymous website visit statistics (Yandex Metrica, Google Analytics), if enabled.</li></ul>
+<h2>2. Why we use it</h2>
+<ul><li>To contact you about your request and book a trial lesson.</li>
+<li>To organize studies: schedule, attendance, grades, payment records and the personal account.</li>
+<li>To improve the website.</li></ul>
+<p>We do not sell or share your data with third parties, except as required by the laws of the Republic of Uzbekistan.</p>
+<h2>3. Storage and protection</h2>
+<p>Data is stored on a protected server and only authorized staff of the Center can access it. Passwords are stored in encrypted form.</p>
+<h2>4. Your rights</h2>
+<p>At any time you can request information about your data, ask for it to be corrected or deleted, or withdraw your consent to its processing by contacting us at {{ site.phone }}{% if site.telegram %} or on Telegram @{{ site.telegram }}{% endif %}.</p>
+<h2>5. Consent</h2>
+<p>By sending a request on the website, you consent to the processing of the personal data above for the purposes described.</p>
+<h2>6. Contacts</h2>
+<p>{{ site.center_name }}, {{ site|tr('address') }}, {{ site.phone }}.</p>
+{% elif lang == "ru" %}
 <p class="sub">Настоящая политика описывает, как {{ site.center_name }} (далее — «Центр») собирает, использует и защищает персональные данные в соответствии с Законом Республики Узбекистан «О персональных данных».</p>
 <h2>1. Какие данные мы собираем</h2>
 <ul><li>Имя и номер телефона, которые вы указываете в заявке на сайте.</li>

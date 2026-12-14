@@ -177,13 +177,16 @@ def test_russian_site(app, client):
 
 def test_all_template_strings_translated():
     import glob
+    from markaz.i18n_en import EN
     from markaz.i18n_ru import RU
     missing = set()
     for f in glob.glob("templates/public/*.html"):
         for m in re.finditer(r"""_\(\s*(["'])(.*?)\1\s*\)""", open(f).read()):
-            if m.group(2) not in RU:
-                missing.add(m.group(2))
+            for code, table in (("ru", RU), ("en", EN)):
+                if m.group(2) not in table:
+                    missing.add((code, m.group(2)))
     assert not missing, missing
+    assert set(RU) == set(EN), set(RU) ^ set(EN)
 
 
 def test_russian_fallback_and_admin_edit(app, client):
@@ -231,3 +234,41 @@ def test_migration_adds_columns(tmp_path):
                       "DATABASE_URL": ""})
     rows = q(app, "SELECT title_ru FROM courses")
     assert rows[0]["title_ru"] == "Английский язык"
+
+
+def test_english_site(client):
+    home = client.get("/en/").get_data(as_text=True)
+    assert 'lang="en"' in home and "Book a free lesson" in home and "Programming basics" in home
+    assert 'hreflang="en" href="http://localhost/en/"' in home
+    assert 'href="/ru/"' in home and 'href="/"' in home  # til tanlash ro'yxati
+    page = client.get("/en/kurslar").get_data(as_text=True)
+    assert "Courses and prices" in page and "UZS" in page and "6 months" in page
+    assert "Privacy policy" in client.get("/en/maxfiylik").get_data(as_text=True)
+    assert client.get("/en/robots.txt").status_code == 404
+    assert "/en/kurslar" in client.get("/sitemap.xml").get_data(as_text=True)
+    r = client.post("/en/api/lead", json={"name": "John", "phone": "+998 90 123 45 67", "consent": True})
+    assert r.get_json()["ok"]
+
+
+def test_festive_decoration(app, client):
+    from markaz import services
+    login_admin(client)
+    post(client, "/admin/sozlamalar", {"festive": "on"}, page="/admin/sozlamalar")
+    html = client.get("/").get_data(as_text=True)
+    assert 'class="garland"' in html and 'canvas class="snow"' in html
+    post(client, "/admin/sozlamalar", {"festive": "off"}, page="/admin/sozlamalar")
+    assert "garland" not in client.get("/").get_data(as_text=True)
+    post(client, "/admin/sozlamalar", {"festive": "xyz"}, page="/admin/sozlamalar")
+    with app.app_context():
+        assert services.get_settings()["festive"] == "auto"
+
+
+def test_old_telegram_placeholder_fixed(tmp_path):
+    from markaz import create_app, db
+    cfg = {"TESTING": True, "DB_PATH": str(tmp_path / "x.db"), "ADMIN_PASSWORD": "a", "DATABASE_URL": ""}
+    app = create_app(cfg)
+    with app.app_context():
+        db.run("INSERT INTO settings (key, value) VALUES ('telegram', 'namuna_academy')")
+        db.db().commit()
+    app = create_app(cfg)
+    assert 't.me/namuna_academy_bot' in app.test_client().get("/aloqa").get_data(as_text=True)
