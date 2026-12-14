@@ -13,8 +13,8 @@
 </form>
 {% if kind == "ustozlar" and item.id %}<div class="card-form" id="kabinet" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px">
 <h2>🔑 Ustoz kabineti</h2>
-{% if account and account.active %}<p class="muted" style="margin:0">✅ Kabinet ochiq. Ustoz <b>/ustoz</b> sahifasidan telefon raqami{% if item.phone %} (<b>{{ item.phone }}</b>){% endif %} va oʻz paroli bilan kiradi. U faqat oʻz guruhlarini koʻradi, davomat va baho qoʻyadi.</p>
-{% else %}<p class="muted" style="margin:0">Kabinet hali ochilmagan. Parol yarating va uni ustozga bering: u <b>/ustoz</b> sahifasidan telefon raqami va shu parol bilan kiradi.</p>{% endif %}
+{% if account and account.active %}<p class="muted" style="margin:0">✅ Kabinet ochiq. Ustoz <b>/teachers</b> sahifasidan telefon raqami{% if item.phone %} (<b>{{ item.phone }}</b>){% endif %} va oʻz paroli bilan kiradi. U faqat oʻz guruhlarini koʻradi, davomat va baho qoʻyadi.</p>
+{% else %}<p class="muted" style="margin:0">Kabinet hali ochilmagan. Parol yarating va uni ustozga bering: u <b>/teachers</b> sahifasidan telefon raqami va shu parol bilan kiradi.</p>{% endif %}
 {% if not item.phone %}<p class="note">Avval yuqoridagi «Telefon» maydoniga ustozning raqamini yozing va saqlang.</p>{% endif %}
 <form class="inline" method="post" action="/admin/ustozlar/{{ item.id }}/kabinet">{% include "admin/_csrf.html" %}
 <button class="btn sm" name="action" value="generate">🎲 {{ "Yangi parol yaratish" if account and account.active else "Parol yaratish" }}</button></form>

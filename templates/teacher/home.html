@@ -1,0 +1,18 @@
+{% extends "teacher/base.html" %}
+{% block title %}Bugun{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Salom, {{ (teacher.teacher_name or teacher.full_name or '').split()[0] or 'ustoz' }}!</h1><span class="muted">{{ weekday }}, {{ today }}</span></div></div>
+{% if not teacher.teacher_id %}<p class="note">Hisobingiz hali ustoz profiliga bogʻlanmagan. Markaz rahbariga murojaat qiling.</p>{% endif %}
+<div class="kpis">
+<div class="kpi"><span>Bugungi darslar</span><b>{{ today_groups|length }}</b></div>
+<div class="kpi"><span>Faol guruhlar</span><b>{{ active|length }}</b></div>
+<div class="kpi"><span>Oʻquvchilar</span><b>{{ students }}</b></div>
+</div>
+<div class="panel-box"><h2>📅 Bugungi darslar</h2>
+{% for g in today_groups %}<div class="row"><div><b>{{ g.name }}</b><br><small class="muted">🕒 {{ g.time or '—' }}{% if g.room %} · 🚪 {{ g.room }}{% endif %} · 👥 {{ g.n }}</small></div>
+<div class="actions">{% if g.marked_today %}<span class="tag">✅ Olingan</span>{% endif %}<a class="btn sm{{ ' ghost' if g.marked_today }}" href="/teachers/guruhlar/{{ g.id }}/davomat?date={{ today }}">{{ "Tahrirlash" if g.marked_today else "✅ Davomat olish" }}</a></div></div>
+{% else %}<p class="muted" style="margin:0">Bugun jadvalingizda dars yoʻq. Boshqa kun uchun davomatni guruh sahifasidan olishingiz mumkin.</p>{% endfor %}
+</div>
+<h2 style="margin:22px 0 12px">👥 Guruhlarim</h2>
+<div class="grid">{% for g in active %}{% include "teacher/_group_card.html" %}{% else %}<p class="muted">Sizga hali guruh biriktirilmagan.</p>{% endfor %}</div>
+{% endblock %}

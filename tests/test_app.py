@@ -117,11 +117,14 @@ def test_teacher_sees_only_own_groups(app, client):
     post(client, "/admin/foydalanuvchilar", {"username": "dilnoza", "password": "ustoz123", "role": "teacher",
                                             "teacher_id": groups[0]["teacher_id"]})
     client.post("/admin/logout", data={"csrf": csrf(client, "/admin")})
-    post(client, "/admin/login", {"username": "dilnoza", "password": "ustoz123"})
-    assert client.get("/admin").status_code == 403
-    assert client.get(f"/admin/guruhlar/{groups[0]['id']}").status_code == 200
-    assert client.get(f"/admin/guruhlar/{groups[1]['id']}").status_code == 403
-    assert client.get("/admin/tolovlar").status_code == 403
+    # admin sahifasidan kirsa ham — ustozlar paneliga yo'naltiriladi
+    r = post(client, "/admin/login", {"username": "dilnoza", "password": "ustoz123"})
+    assert r.headers["Location"].endswith("/teachers/")
+    for page in ("/admin", "/admin/tolovlar", f"/admin/guruhlar/{groups[0]['id']}"):
+        assert client.get(page).headers["Location"].endswith("/teachers/")
+    assert client.get(f"/teachers/guruhlar/{groups[0]['id']}").status_code == 200
+    assert client.get(f"/teachers/guruhlar/{groups[1]['id']}").status_code == 404
+    assert client.get(f"/teachers/guruhlar/{groups[1]['id']}/davomat").status_code == 404
 
 
 def test_content_crud_and_settings(app, client):
@@ -298,16 +301,52 @@ def test_teacher_cabinet_password_and_phone_login(app, client):
     assert not q(app, "SELECT id FROM users WHERE teacher_id=?", (other,))
 
     teacher = app.test_client()
-    bad = post(teacher, "/ustoz", {"phone": "90 555 44 33", "password": "notogri"})
+    bad = post(teacher, "/teachers/login", {"login": "90 555 44 33", "password": "notogri"})
     assert bad.status_code == 200 and "notoʻgʻri" in bad.get_data(as_text=True)
-    ok = post(teacher, "/ustoz", {"phone": "90 555 44 33", "password": password})
-    assert ok.status_code == 302 and ok.headers["Location"].endswith("/admin/mening-guruhlarim")
-    assert teacher.get("/admin/mening-guruhlarim").status_code == 200
-    assert teacher.get("/admin").status_code == 403
+    ok = post(teacher, "/teachers/login", {"login": "90 555 44 33", "password": password})
+    assert ok.status_code == 302 and ok.headers["Location"].endswith("/teachers/")
+    assert "Bugungi darslar" in teacher.get("/teachers/").get_data(as_text=True)
+    assert teacher.get("/admin").headers["Location"].endswith("/teachers/")  # admin panelga kirolmaydi
     # rahbar parolni o'zi yozadi; telefon bilan xodimlar sahifasidan ham kirish mumkin
     post(client, f"/admin/ustozlar/{tid}/kabinet", {"action": "set", "password": "yangi123"}, page=page)
     t2 = app.test_client()
     assert post(t2, "/admin/login", {"username": "+998905554433", "password": "yangi123"}).status_code == 302
+    assert t2.get("/teachers/").status_code == 200
     # kabinet yopilsa kira olmaydi
     post(client, f"/admin/ustozlar/{tid}/kabinet", {"action": "close"}, page=page)
-    assert post(app.test_client(), "/ustoz", {"phone": "905554433", "password": "yangi123"}).status_code == 200
+    assert post(app.test_client(), "/teachers/login", {"login": "905554433", "password": "yangi123"}).status_code == 200
+    assert app.test_client().get("/ustoz").headers["Location"].endswith("/teachers/login")  # eski manzil
+
+
+def test_teacher_panel_attendance_grades_password(app, client):
+    from markaz import lessons
+    login_admin(client)
+    g = q(app, "SELECT id, teacher_id FROM class_groups ORDER BY id")[0]
+    post(client, "/admin/foydalanuvchilar", {"username": "dilnoza", "password": "ustoz123", "role": "teacher",
+                                            "teacher_id": g["teacher_id"]})
+    post(client, "/admin/oquvchilar/yangi", {"full_name": "Ali Valiyev", "phone": "+998 90 111 11 11",
+                                             "group_id": g["id"]}, page="/admin/oquvchilar/yangi")
+    sid = q(app, "SELECT id FROM students")[0]["id"]
+    if not q(app, "SELECT id FROM enrollments WHERE student_id=?", (sid,)):
+        with app.app_context():
+            db.insert("enrollments", {"student_id": sid, "group_id": g["id"], "joined_at": "2026-01-01"})
+            db.db().commit()
+    t = app.test_client()
+    assert t.get("/teachers/").headers["Location"].startswith("/teachers/login")
+    assert post(t, "/teachers/login", {"login": "dilnoza", "password": "ustoz123"}).status_code == 302
+    # admin hisobi bilan ustozlar paneliga kirib bo'lmaydi
+    assert post(app.test_client(), "/teachers/login", {"login": "admin", "password": "admin123"}).status_code == 200
+    page = f"/teachers/guruhlar/{g['id']}"
+    assert "Ali Valiyev" in t.get(page).get_data(as_text=True)
+    post(t, page + "/davomat", {"date": "2026-03-02"}, page=page + "/davomat")  # hech kim belgilanmagan -> kelmadi
+    assert q(app, "SELECT present FROM attendance WHERE student_id=?", (sid,))[0]["present"] == 0
+    post(t, page + "/baholar", {"title": "Test 1", "max_score": "50", "date": "2026-03-02",
+                                f"score_{sid}": "70"}, page=page + "/baholar")
+    assert q(app, "SELECT score FROM grades WHERE student_id=?", (sid,))[0]["score"] == 50  # maksimaldan oshmaydi
+    # parolni o'zgartirish
+    post(t, "/teachers/parol", {"current": "xato", "new": "yangi777", "repeat": "yangi777"}, page="/teachers/parol")
+    post(t, "/teachers/parol", {"current": "ustoz123", "new": "yangi777", "repeat": "yangi777"}, page="/teachers/parol")
+    t.post("/teachers/chiqish", data={"csrf": csrf(t, "/teachers/")})
+    assert post(t, "/teachers/login", {"login": "dilnoza", "password": "yangi777"}).status_code == 302
+    assert lessons.has_lesson_on("Du–Ju", 3) and not lessons.has_lesson_on("Du–Ju", 5)
+    assert lessons.has_lesson_on("Se, Pay, Sha", 5) and not lessons.has_lesson_on("Se, Pay, Sha", 0)

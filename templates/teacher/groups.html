@@ -1,0 +1,6 @@
+{% extends "teacher/base.html" %}
+{% block title %}Guruhlarim{% endblock %}
+{% block content %}
+<div class="top"><h1>Guruhlarim</h1></div>
+<div class="grid">{% for g in groups %}{% include "teacher/_group_card.html" %}{% else %}<p class="muted">Sizga hali guruh biriktirilmagan.</p>{% endfor %}</div>
+{% endblock %}

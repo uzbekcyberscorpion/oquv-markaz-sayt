@@ -73,7 +73,12 @@ def test_demo_pages_and_read_only(app, client):
 
     # Ustoz paneli
     assert login(client, "ustoz", "demo2026").status_code == 302
-    assert client.get("/admin/mening-guruhlarim").status_code == 200
+    assert "Bugungi darslar" in client.get("/teachers/").get_data(as_text=True)
+    gid = q(app, "SELECT g.id FROM class_groups g JOIN users u ON u.teacher_id=g.teacher_id WHERE u.username='ustoz'")[0]["id"]
+    before = q(app, "SELECT COUNT(*) AS n FROM grades")[0]["n"]
+    page = f"/teachers/guruhlar/{gid}/baholar"
+    assert post(client, page, {"title": "X", "max_score": "10"}, page=page).status_code == 302
+    assert q(app, "SELECT COUNT(*) AS n FROM grades")[0]["n"] == before  # demo ustoz o'zgartira olmaydi
 
 
 def test_demo_student_cabinet(client):

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}Ustozlar paneli{% endblock %} — {{ site.center_name }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧑‍🏫</text></svg>">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body class="panel teacher-panel">
+{% set ep = request.endpoint or "" %}
+<aside class="side">
+<a class="brand" href="/teachers/">{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
+<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="panel-menu" aria-label="Barcha boʻlimlar">☰</button>
+<nav class="menu" id="panel-menu">
+<b>Ustozlar paneli</b>
+<a href="/teachers/" class="{{ 'on' if ep == 'teacher.home' }}">🏠 Bugun</a>
+<a href="/teachers/guruhlar" class="{{ 'on' if ep in ('teacher.groups', 'teacher.group', 'teacher.attendance', 'teacher.grades') }}">👥 Guruhlarim</a>
+<a href="/teachers/parol" class="{{ 'on' if ep == 'teacher.password' }}">🔑 Parolni oʻzgartirish</a>
+</nav>
+<div class="me"><small>🧑‍🏫 {{ teacher.teacher_name or teacher.full_name or teacher.username }}</small>
+<form method="post" action="/teachers/chiqish"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">Chiqish</button></form></div>
+</aside>
+<main class="content">
+{% if demo.on and teacher.username in ("demo", "ustoz") %}<p class="demo-hint">🧪 Namoyish rejimi: ustoz panelini koʻrishingiz mumkin, lekin oʻzgartirish oʻchirilgan.</p>{% endif %}
+{% include "_flash.html" %}
+{% block content %}{% endblock %}
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

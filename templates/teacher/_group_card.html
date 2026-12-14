@@ -1,0 +1,4 @@
+<a class="card link-card {{ 'dim' if g.status == 'finished' }}" href="/teachers/guruhlar/{{ g.id }}">
+<h3>{{ g.name }}</h3><p>{{ g.course_title or '' }}</p>
+<p>🗓 {{ g.days or '—' }} · 🕒 {{ g.time or '—' }}{% if g.room %} · 🚪 {{ g.room }}{% endif %}</p>
+<div class="meta"><span>👥 {{ g.n }} oʻquvchi</span>{% if g.status == 'finished' %}<span class="tag">Tugagan</span>{% elif g.marked_today %}<span class="tag">✅ Bugungi davomat olingan</span>{% endif %}</div></a>

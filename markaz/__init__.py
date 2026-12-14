@@ -86,7 +86,8 @@ def create_app(test_config=None):
     from .admin import bp as admin_bp
     from .cabinet import bp as cabinet_bp
     from .hooks import bp as hooks_bp
-    for bp in (public_bp, auth_bp, admin_bp, cabinet_bp, hooks_bp):
+    from .teacher import bp as teacher_bp
+    for bp in (public_bp, auth_bp, admin_bp, cabinet_bp, hooks_bp, teacher_bp):
         app.register_blueprint(bp)
     app.register_blueprint(public_bp, url_prefix="/ru", name="public_ru")  # rus tilidagi sayt
     app.register_blueprint(public_bp, url_prefix="/en", name="public_en")  # ingliz tilidagi sayt
