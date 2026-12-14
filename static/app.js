@@ -14,6 +14,30 @@
     });
   }
 
+  // Admin panel (telefonda): bo'limlar menyusi yangi sahifada boshiga qaytib ketmasin.
+  // Surilgan joy eslab qolinadi, tanlangan bo'lim esa doim ko'rinib turadi.
+  var panelMenu = document.querySelector(".side .menu");
+  if (panelMenu && panelMenu.scrollWidth > panelMenu.clientWidth) {
+    var KEY = "panelMenuScroll";
+    try {
+      var saved = parseInt(sessionStorage.getItem(KEY), 10);
+      if (!isNaN(saved)) panelMenu.scrollLeft = saved;
+    } catch (e) {}
+    var active = panelMenu.querySelector("a.on");
+    if (active) {
+      var left = active.getBoundingClientRect().left - panelMenu.getBoundingClientRect().left + panelMenu.scrollLeft;
+      var right = left + active.offsetWidth;
+      if (left < panelMenu.scrollLeft || right > panelMenu.scrollLeft + panelMenu.clientWidth) {
+        panelMenu.scrollLeft = left - (panelMenu.clientWidth - active.offsetWidth) / 2;
+      }
+    }
+    var remember = function () {
+      try { sessionStorage.setItem(KEY, String(Math.round(panelMenu.scrollLeft))); } catch (e) {}
+    };
+    panelMenu.addEventListener("scroll", remember, { passive: true });
+    panelMenu.addEventListener("click", remember);
+  }
+
   // Sahifa pastga aylantirilganda sarlavhaga soya
   var header = document.querySelector(".site-header");
   if (header) {
