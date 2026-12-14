@@ -50,6 +50,7 @@
 </head>
 <body class="{% block body_class %}has-bar{% endblock %}"{% if site.yandex_metrika %} data-ym="{{ site.yandex_metrika }}"{% endif %}>
 <a class="skip" href="#main">{{ _("Asosiy qismga oʻtish") }}</a>
+{% if demo.on %}<div class="demo-bar">🧪 {{ _("Bu namuna sayt: oʻquv markazlar uchun tizim namoyishi.") }} <a href="/admin/login">{{ _("Admin panelni koʻrish") }} →</a>{% if demo.contact %} · <a href="https://t.me/{{ demo.contact }}" target="_blank" rel="noopener">{{ _("Oʻz markazingizga buyurtma") }}: @{{ demo.contact }}</a>{% endif %}</div>{% endif %}
 <header class="site-header" id="top"><div class="wrap bar">
 <a class="brand" href="{{ L }}/"><i class="logo">🎓</i>{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
 <nav class="main-nav" id="nav" aria-label="{{ _('Asosiy menyu') }}">

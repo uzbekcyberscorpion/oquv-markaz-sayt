@@ -13,7 +13,8 @@
 {% set ep = request.endpoint or "" %}
 <aside class="side">
 <a class="brand" href="/">{{ site.brand_main }}<span>{{ site.brand_accent }}</span></a>
-<nav class="menu">
+<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="panel-menu" aria-label="Barcha boʻlimlar">☰</button>
+<nav class="menu" id="panel-menu">
 {% if user.role == "admin" %}
 <a href="/admin" class="{{ 'on' if ep == 'admin.dashboard' }}">📊 Bosh panel</a>
 <a href="/admin/arizalar" class="{{ 'on' if 'lead' in ep }}">📥 Arizalar</a>
@@ -39,6 +40,7 @@
 <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">Chiqish</button></form></div>
 </aside>
 <main class="content">
+{% if demo.on and user.username in ("demo", "ustoz") %}<p class="demo-hint">🧪 Namoyish rejimi: hamma boʻlimlarni koʻrishingiz mumkin, lekin oʻzgartirish oʻchirilgan.{% if demo.contact %} Oʻz markazingiz uchun: <a href="https://t.me/{{ demo.contact }}" target="_blank" rel="noopener">@{{ demo.contact }}</a>{% endif %}</p>{% endif %}
 {% include "_flash.html" %}
 {% block content %}{% endblock %}
 </main>

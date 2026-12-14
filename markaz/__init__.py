@@ -6,7 +6,7 @@ from flask import Flask, abort, g, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 
-from . import db, i18n, services
+from . import db, demo, i18n, services
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -19,6 +19,10 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
         SECRET_KEY_FIXED=bool(os.environ.get("SECRET_KEY")),
         CRON_KEY=os.environ.get("CRON_KEY", ""),
+        DEMO_MODE=os.environ.get("DEMO_MODE", "") == "1",
+        DEMO_PASSWORD=os.environ.get("DEMO_PASSWORD", ""),
+        DEMO_PHONE=os.environ.get("DEMO_PHONE", ""),
+        DEMO_CONTACT=os.environ.get("DEMO_CONTACT", ""),
         BOT_TOKEN=os.environ.get("BOT_TOKEN", ""),
         CHAT_ID=os.environ.get("CHAT_ID", ""),
         ANTHROPIC_API_KEY=os.environ.get("ANTHROPIC_API_KEY", ""),
@@ -52,6 +56,8 @@ def create_app(test_config=None):
             if not token or token != request.form.get("csrf"):
                 abort(400, "Sahifa eskirgan. Qaytadan urinib koʻring.")
 
+    app.before_request(demo.guard)
+
     def csrf_token():
         if "csrf" not in session:
             session["csrf"] = secrets.token_urlsafe(32)
@@ -64,7 +70,7 @@ def create_app(test_config=None):
                 "LEAD_STATUSES": services.LEAD_STATUSES, "PAY_METHODS": services.PAY_METHODS,
                 "LEAD_SOURCES": services.LEAD_SOURCES, "EXPENSE_CATEGORIES": services.EXPENSE_CATEGORIES,
                 "_": i18n.gettext, "lang": lang, "L": "/ru" if lang == "ru" else "",
-                "alt_paths": i18n.alt_paths(request.path)}
+                "alt_paths": i18n.alt_paths(request.path), "demo": demo.context()}
 
     app.jinja_env.filters["money"] = services.money
     app.jinja_env.filters["lines"] = lambda s: [x.strip() for x in (s or "").splitlines() if x.strip()]
@@ -101,3 +107,4 @@ def bootstrap(app):
     if not db.scalar("SELECT COUNT(*) AS n FROM courses"):
         seed_content()
     fill_russian()
+    demo.refresh_if_needed()

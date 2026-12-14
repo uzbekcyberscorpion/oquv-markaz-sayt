@@ -25,7 +25,7 @@
 <li>Qarzdorlarga oyiga bir marta eslatma, darsga kelmaganda ota-onaga xabar yuboradi.</li>
 <li>Har kuni ertalab sizga hisobot yuboradi.</li>
 </ul></div>
-{% if bot_on %}<div class="panel-box"><h2>Botni saytga ulash</h2>
+{% if bot_on and not (demo.on and user.username in ("demo", "ustoz")) %}<div class="panel-box"><h2>Botni saytga ulash</h2>
 <p class="muted" style="margin-top:0">Bepul hostingda (Render) bot <b>webhook</b> orqali ishlaydi: Telegram xabarlarni toʻgʻridan-toʻgʻri saytga yuboradi. Oʻz serveringizda (Docker) <b>worker</b> ishlayotgan boʻlsa, bu tugma kerak emas.</p>
 <ul class="status-list"><li>{% if webhook.url %}✅ Ulangan: <small>{{ webhook.url }}</small>{% else %}❌ Webhook ulanmagan{% endif %}</li>
 {% if webhook.last_error_message %}<li>⚠️ Oxirgi xato: <small>{{ webhook.last_error_message }}</small></li>{% endif %}

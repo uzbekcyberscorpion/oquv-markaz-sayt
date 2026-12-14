@@ -1,7 +1,8 @@
 {% extends "admin/base.html" %}
 {% block title %}Bosh panel{% endblock %}
 {% block content %}
-<div class="top"><h1>Bosh panel</h1><span class="muted">{{ site.center_name }}</span></div>
+<div class="top"><h1>Bosh panel</h1><div class="actions"><span class="muted">{{ site.center_name }}</span>
+{% if demo.on and user.username not in ("demo", "ustoz") %}<form method="post" action="/admin/demo/qayta-yuklash" data-confirm="Barcha maʼlumotlar oʻchirilib, namunaviy maʼlumotlar qaytadan yaratilsinmi?">{% include "admin/_csrf.html" %}<button class="btn ghost sm">🧪 Demo maʼlumotlarni yangilash</button></form>{% endif %}</div></div>
 <div class="kpis">
 <a class="kpi" href="/admin/arizalar?status=yangi"><span>Yangi arizalar</span><b>{{ stats.new_leads }}</b></a>
 <a class="kpi" href="/admin/oquvchilar"><span>Faol oʻquvchilar</span><b>{{ stats.students }}</b></a>

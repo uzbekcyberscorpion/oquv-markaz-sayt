@@ -65,7 +65,7 @@ a.more{transition:gap .15s}
 .site-header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
 .site-header.scrolled{border-bottom-color:var(--border);box-shadow:var(--shadow-sm)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:72px}
-.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;text-decoration:none;letter-spacing:-.02em}
+.brand{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font-weight:800;font-size:1.2rem;text-decoration:none;letter-spacing:-.02em}
 .brand .logo{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:1.15rem;box-shadow:var(--shadow-accent)}
 .brand span{color:var(--accent)}
 .main-nav{display:flex;align-items:center;gap:4px}
@@ -186,7 +186,7 @@ details.faq p{margin:0;padding:0 22px 20px;color:var(--muted)}
 .cta .btn.ghost:hover{border-color:#fff}
 
 /* ===================== Ichki sahifalar ===================== */
-.page-head{padding:56px 0 24px;position:relative}
+.page-head{padding-top:56px;padding-bottom:24px;position:relative}
 .page-head h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 10px;font-weight:800;letter-spacing:-.03em}
 .crumbs{font-size:.9rem;color:var(--muted);margin-bottom:14px}
 .crumbs a{text-decoration:none;color:var(--accent);font-weight:600}
@@ -224,7 +224,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .flash.ok{border-color:var(--good);color:var(--good)}.flash.error{border-color:var(--bad);color:var(--bad)}
 
 /* ===================== Jadval, statistika (kabinet ham) ===================== */
-.scroll{overflow-x:auto;border-radius:var(--radius-sm)}
+.scroll{overflow-x:auto;border-radius:var(--radius-sm);-webkit-overflow-scrolling:touch;--scroll-bg:var(--bg);
+  /* Jadval sigʻmasa, chetida soya: "yon tomonga suring" ishorasi */
+  background:linear-gradient(to right,var(--scroll-bg) 30%,transparent) left/36px 100% no-repeat local,
+    linear-gradient(to left,var(--scroll-bg) 30%,transparent) right/36px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.18),transparent) left/12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.18),transparent) right/12px 100% no-repeat scroll}
+.panel-box .scroll,.box .scroll{--scroll-bg:var(--surface)}
 .tbl{width:100%;border-collapse:collapse;font-size:.95rem}
 .tbl th{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
 .tbl th,.tbl td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
@@ -281,6 +287,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
   .foot{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(3,1fr);gap:8px}
   .stat{padding:12px 6px}
+  .brand{font-size:1.08rem;gap:8px}
+  .stats.four{grid-template-columns:1fr 1fr}
+  .stat b{font-size:clamp(1.05rem,5vw,1.4rem)}
+  .page-head{padding-top:36px}
   body.has-bar .mobile-bar{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border)}
   .mobile-bar .btn{padding:13px 10px}
   body.has-bar{padding-bottom:78px}
@@ -301,3 +311,9 @@ label.consent a{color:var(--accent)}
 .legal li{margin-bottom:6px}
 .btn.block{white-space:normal;text-align:center}
 .apply>*,.hero-grid>*{min-width:0}
+
+/* Namoyish (demo) rejimi */
+.demo-bar{background:#1f2a44;color:#fff;font-size:.86rem;text-align:center;padding:8px 14px;line-height:1.5}
+.demo-bar a{color:#ffd56b;font-weight:600;text-decoration:none;white-space:nowrap}
+.demo-bar a:hover{text-decoration:underline}
+.demo-hint{background:var(--bg);border:1px dashed var(--accent);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:.92rem}

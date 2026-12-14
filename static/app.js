@@ -14,6 +14,46 @@
     });
   }
 
+  // Admin panel (telefonda): bo'limlar menyusi yangi sahifada boshiga qaytib ketmasin.
+  // Surilgan joy eslab qolinadi, tanlangan bo'lim esa doim ko'rinib turadi.
+  var panelMenu = document.querySelector(".side .menu");
+  if (panelMenu && panelMenu.scrollWidth > panelMenu.clientWidth) {
+    var KEY = "panelMenuScroll";
+    try {
+      var saved = parseInt(sessionStorage.getItem(KEY), 10);
+      if (!isNaN(saved)) panelMenu.scrollLeft = saved;
+    } catch (e) {}
+    var active = panelMenu.querySelector("a.on");
+    if (active) {
+      var left = active.getBoundingClientRect().left - panelMenu.getBoundingClientRect().left + panelMenu.scrollLeft;
+      var right = left + active.offsetWidth;
+      if (left < panelMenu.scrollLeft || right > panelMenu.scrollLeft + panelMenu.clientWidth) {
+        panelMenu.scrollLeft = left - (panelMenu.clientWidth - active.offsetWidth) / 2;
+      }
+    }
+    var remember = function () {
+      if (panelMenu.parentNode.classList.contains("open")) return;
+      try { sessionStorage.setItem(KEY, String(Math.round(panelMenu.scrollLeft))); } catch (e) {}
+    };
+    panelMenu.addEventListener("scroll", remember, { passive: true });
+    panelMenu.addEventListener("click", remember);
+  }
+
+  // Admin panel (telefonda): ☰ tugmasi hamma bo'limlarni ro'yxat qilib ochadi
+  var menuToggle = document.querySelector(".side .menu-toggle");
+  if (menuToggle) {
+    var side = menuToggle.parentNode;
+    var setOpen = function (open) {
+      side.classList.toggle("open", open);
+      menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    menuToggle.addEventListener("click", function () { setOpen(!side.classList.contains("open")); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    document.addEventListener("click", function (e) {
+      if (side.classList.contains("open") && !side.contains(e.target)) setOpen(false);
+    });
+  }
+
   // Sahifa pastga aylantirilganda sarlavhaga soya
   var header = document.querySelector(".site-header");
   if (header) {

@@ -45,13 +45,7 @@ TESTIMONIALS = [
 
 
 def seed_content():
-    course_ids, teacher_ids = [], []
-    for i, (slug, title, short, desc, feats, dur, level, price) in enumerate(COURSES):
-        course_ids.append(db.insert("courses", {"slug": slug, "title": title, "short": short, "description": desc,
-                                                "features": feats, "duration": dur, "level": level,
-                                                "price": price, "sort": i}))
-    for i, (name, subject, exp) in enumerate(TEACHERS):
-        teacher_ids.append(db.insert("teachers", {"name": name, "subject": subject, "experience": exp, "sort": i}))
+    course_ids, teacher_ids = seed_content_courses_teachers()
     for name, ci, ti, days, time in GROUPS:
         price = COURSES[ci][7]
         db.insert("class_groups", {"name": f"{COURSES[ci][1]} — {name}", "course_id": course_ids[ci],
@@ -61,6 +55,17 @@ def seed_content():
         db.insert("faqs", {"question": q, "answer": a, "sort": i})
     for i, (name, text, result) in enumerate(TESTIMONIALS):
         db.insert("testimonials", {"name": name, "text": text, "result": result, "sort": i})
+
+
+def seed_content_courses_teachers():
+    course_ids, teacher_ids = [], []
+    for i, (slug, title, short, desc, feats, dur, level, price) in enumerate(COURSES):
+        course_ids.append(db.insert("courses", {"slug": slug, "title": title, "short": short, "description": desc,
+                                                "features": feats, "duration": dur, "level": level,
+                                                "price": price, "sort": i}))
+    for i, (name, subject, exp) in enumerate(TEACHERS):
+        teacher_ids.append(db.insert("teachers", {"name": name, "subject": subject, "experience": exp, "sort": i}))
+    return course_ids, teacher_ids
 
 
 # ---------- Rus tilidagi tarjimalar ----------

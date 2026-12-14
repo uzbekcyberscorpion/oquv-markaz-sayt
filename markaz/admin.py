@@ -6,7 +6,7 @@ import re
 from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
-from . import ai, bot, db, hooks, jobs, services
+from . import ai, bot, db, demo, hooks, jobs, services
 from .auth import staff_required
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -54,6 +54,16 @@ def dashboard(user):
     peak = max([r["total"] for r in income] or [1])
     return render_template("admin/dashboard.html", user=user, stats=stats, income=income, peak=peak or 1,
                            leads=db.all("SELECT * FROM leads ORDER BY id DESC LIMIT 6"), debts=debts[:6])
+
+
+@bp.post("/demo/qayta-yuklash")
+@admin_only
+def demo_reload(user):
+    if not demo.enabled():
+        abort(404)
+    demo.load()
+    flash("Namunaviy maʼlumotlar qaytadan yaratildi", "ok")
+    return redirect(url_for("admin.dashboard"))
 
 
 # ---------- Arizalar ----------
